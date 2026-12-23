@@ -61,7 +61,7 @@ const SuperAdminStampApproval = () => {
                                     <td>{stamp.region_name}</td>
                                     <td>
                                         <Image 
-                                            src={`/${stamp.stamp_path}`}
+                                            src={`http://localhost:5000/${stamp.stamp_path}`}
                                             style={{ maxHeight: '50px' }}
                                         />
                                     </td>

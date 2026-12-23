@@ -1,117 +1,141 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { FiLock, FiMail, FiAlertCircle, FiArrowRight } from 'react-icons/fi';
+import { Container, Row, Col, Card, Form, Button, Alert, Spinner } from 'react-bootstrap';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
-import { useAuth } from '../../contexts/AuthContext';
-import { useLanguage } from '../../contexts/LanguageContext';
+import { setToken, setUser } from '../../utils/auth';
 
-export default function Login() {
-  const { loginSession } = useAuth();
-  const { t } = useLanguage();
-  const navigate = useNavigate();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+const Login = () => {
+  const [formData, setFormData] = useState({
+    email: '',
+    password: ''
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    try {
-      const res = await api.post('/auth/login', { email, password });
-      loginSession(res.data.token, res.data.user);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err.response?.data?.error || 'Login failed. Please verify your credentials.');
-    } finally {
-      setLoading(false);
-    }
+  const { email, password } = formData;
+
+  const onChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const onSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  setError('');
+
+  try {
+    const response = await api.post('/auth/login', {
+      email,
+      password
+    });
+
+    const { token, user } = response.data;
+    
+    // Store token and user data
+    setToken(token);
+    setUser(user);
+    
+    // NEW REDIRECT LOGIC: Check super admin first
+    if (user.is_super_admin) {
+      navigate('/admin/dashboard');
+    } else if (user.role === 'staff') {
+      navigate('/staff-dashboard');
+    } else {
+      navigate('/dashboard');
+    }
+
+  } catch (err) {
+    setError(err.response?.data?.error || 'Login failed. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+};
+
   return (
-    <div className="container py-5" style={{ maxWidth: '920px' }}>
-      <div className="row g-4">
-        <div className="col-md-8 col-lg-6 mx-auto">
-          <div className="etax-card">
-            <h1 className="h4 fw-bold mb-1">{t('auth.login')}</h1>
-            <p className="small mb-4" style={{ color: 'var(--text-muted)' }}>
-              {t('auth.loginTitle')}
-            </p>
-
-            {error && (
-              <div className="alert alert-danger d-flex align-items-center gap-2 py-2 small" role="alert">
-                <FiAlertCircle size={16} />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-              <div>
-                <label className="form-label small fw-semibold" htmlFor="login-email">
-                  {t('auth.email')}
-                </label>
-                <div className="position-relative">
-                  <FiMail
-                    size={15}
-                    style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}
-                  />
-                  <input
-                    id="login-email"
+    <Container className="mt-5">
+      <Row className="justify-content-center">
+        <Col md={6} lg={4}>
+          <Card className="shadow">
+            <Card.Header className="bg-primary text-white text-center">
+              <h4 className="mb-0">Login to Your Account</h4>
+            </Card.Header>
+            <Card.Body className="p-4">
+              {error && <Alert variant="danger">{error}</Alert>}
+              
+              <Form onSubmit={onSubmit}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Email Address</Form.Label>
+                  <Form.Control
                     type="email"
-                    className="etax-input"
-                    style={{ paddingLeft: '36px' }}
+                    name="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@tax.gov.et"
+                    onChange={onChange}
+                    placeholder="Enter your email"
                     required
                   />
-                </div>
-              </div>
+                </Form.Group>
 
-              <div>
-                <div className="d-flex justify-content-between align-items-center">
-                  <label className="form-label small fw-semibold" htmlFor="login-password">
-                    {t('auth.password')}
-                  </label>
-                  <Link to="/forgot-password" className="small text-decoration-none">
-                    {t('auth.forgotPassword')}
-                  </Link>
-                </div>
-                <div className="position-relative">
-                  <FiLock
-                    size={15}
-                    style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}
-                  />
-                  <input
-                    id="login-password"
+                <Form.Group className="mb-3">
+                  <Form.Label>Password</Form.Label>
+                  <Form.Control
                     type="password"
-                    className="etax-input"
-                    style={{ paddingLeft: '36px' }}
+                    name="password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
+                    onChange={onChange}
+                    placeholder="Enter your password"
                     required
                   />
+                </Form.Group>
+
+                <div className="d-grid">
+                  <Button 
+                    variant="primary" 
+                    type="submit" 
+                    disabled={loading}
+                    size="lg"
+                  >
+                    {loading ? (
+                      <>
+                        <Spinner
+                          as="span"
+                          animation="border"
+                          size="sm"
+                          role="status"
+                          aria-hidden="true"
+                          className="me-2"
+                        />
+                        Logging in...
+                      </>
+                    ) : (
+                      'Login'
+                    )}
+                  </Button>
                 </div>
+              </Form>
+
+              <div className="text-center mt-3">
+                <p className="mb-0">
+                  Don't have an account? <Link to="/register">Register here</Link>
+                </p>
               </div>
 
-              <button type="submit" className="etax-btn-primary justify-content-center py-2" disabled={loading}>
-                <span>{loading ? t('common.loading') : t('auth.login')}</span>
-                {!loading && <FiArrowRight size={15} />}
-              </button>
-            </form>
-
-            <div className="pt-3 mt-4 border-top small text-center" style={{ borderColor: 'var(--border-color)' }}>
-              <span style={{ color: 'var(--text-muted)' }}>{t('auth.noAccount')} </span>
-              <Link to="/register" className="fw-semibold text-decoration-none">
-                {t('auth.register')}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+              <hr className="my-4" />
+              
+              <div className="text-center">
+                <small className="text-muted">
+                  <strong>Demo Accounts:</strong><br />
+                  Taxpayer: john.smith@email.com / password123<br />
+                  Staff: admin@tax.gov.et / password123
+                </small>
+              </div>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+    </Container>
   );
-}
+};
+
+export default Login;

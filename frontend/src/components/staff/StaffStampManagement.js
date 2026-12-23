@@ -141,7 +141,7 @@ const StaffStampManagement = () => {
                   {staffStamp ? (
                     <div>
                       <Image 
-                        src={`/${staffStamp.stamp_image_path}`} 
+                        src={`http://localhost:5000/${staffStamp.stamp_image_path}`} 
                         alt={staffStamp.stamp_name}
                         style={{ 
                           maxWidth: '200px', 

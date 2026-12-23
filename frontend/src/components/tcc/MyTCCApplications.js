@@ -51,7 +51,7 @@ const MyTCCApplications = () => {
             }
             
             // Method 1: Direct download via API with token in headers
-            const response = await fetch(`/api/tcc/download/${applicationId}`, {
+            const response = await fetch(`http://localhost:5000/api/tcc/download/${applicationId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -106,7 +106,7 @@ const MyTCCApplications = () => {
                     const certResponse = await api.get(`/tcc/certificate/${applicationId}`);
                     if (certResponse.data.certificate) {
                         // If we have certificate data but download failed, try direct URL
-                        window.open(`/api/tcc/download/${applicationId}`, '_blank');
+                        window.open(`http://localhost:5000/api/tcc/download/${applicationId}`, '_blank');
                     }
                 } catch (certError) {
                     alert('Certificate not available. Please contact town admin.');

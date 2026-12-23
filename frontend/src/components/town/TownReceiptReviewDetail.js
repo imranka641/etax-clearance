@@ -54,7 +54,7 @@ const TownReceiptReviewDetail = () => {
                 
                 // Set receipt preview
                 if (response.data.payment?.receipt_file_path) {
-                    setReceiptPreview(`/${response.data.payment.receipt_file_path}`);
+                    setReceiptPreview(`http://localhost:5000/${response.data.payment.receipt_file_path}`);
                 }
             } catch (townError) {
                 console.log('Town-admin endpoint failed, trying staff endpoint...');
@@ -64,7 +64,7 @@ const TownReceiptReviewDetail = () => {
                 setPayment(response.data.payment);
                 
                 if (response.data.payment?.receipt_file_path) {
-                    setReceiptPreview(`/${response.data.payment.receipt_file_path}`);
+                    setReceiptPreview(`http://localhost:5000/${response.data.payment.receipt_file_path}`);
                 }
             }
         } catch (error) {

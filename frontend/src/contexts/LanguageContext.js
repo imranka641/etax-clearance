@@ -1,392 +1,571 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 
+// Create context
 const LanguageContext = createContext();
 
+// Language translations
 const translations = {
-  en: {
-    appName: 'Ethiopian Tax Clearance System',
-    ministryName: 'Ministry of Revenue · Federal Democratic Republic of Ethiopia',
-    welcome: 'Welcome',
-    nav: {
-      dashboard: 'Dashboard',
-      applications: 'Applications',
-      newApplication: 'New Application',
-      certificates: 'Certificates',
-      verifyCertificate: 'Verify Certificate',
-      taxCalculator: 'Tax Calculator',
-      taxPredictions: 'Tax Predictions',
-      paymentHistory: 'Payment History',
-      deadlines: 'Tax Deadlines',
-      regionsOffices: 'Regions & Offices',
-      usersRoles: 'Users & Roles',
-      reports: 'Reports & Analytics',
-      auditLogs: 'Audit Logs',
-      notifications: 'Notifications',
-      settings: 'System Settings',
-      stamps: 'Digital Stamps',
-      profile: 'Account Profile',
-      logout: 'Sign Out',
-      login: 'Sign In',
-      register: 'Register'
+    en: {
+        // App
+        appName: "Ethiopian Tax Clearance System",
+        welcome: "Welcome",
+        
+        // Navigation
+        nav: {
+            superAdmin: "⚡ Super Admin",
+            regionalAdmin: "🏞️ Regional Admin",
+            townAdmin: "🏛️ Town Admin",
+            taxpayer: "💼 Taxpayer",
+            dashboard: "Dashboard",
+            profile: "👤 Profile",
+            logout: "🚪 Logout",
+            login: "🔐 Login",
+            register: "📝 Register",
+            about: "ℹ️ About",
+            contact: "📞 Contact",
+            
+            // Taxpayer links
+            tccApplications: "📋 TCC Applications",
+            payTaxes: "💰 Pay Taxes",
+            paymentHistory: "📈 Payment History",
+            deadlines: "📅 Deadlines",
+            taxCalculator: "🧮 Tax Calculator",
+            taxPredictions: "🔮 Tax Predictions",
+            financialDashboard: "📊 Financial Dashboard",
+            
+            // Town Admin links
+            townDashboard: "📊 Dashboard",
+            taxManager: "📋 Tax Manager",
+            reviewReceipts: "📄 Review Receipts",
+            tccReview: "📋 TCC Applications",
+            statistics: "📈 Statistics",
+            townReports: "📊 Town Reports",
+            
+            // Regional Admin links
+            regionalDashboard: "📊 Dashboard",
+            manageTowns: "🏘️ Manage Towns",
+            townAdmins: "👥 Town Admins",
+            regionalTaxTypes: "📋 Tax Types",
+            regionalReports: "📊 Regional Reports",
+            performance: "📈 Performance",
+            
+            // Super Admin links
+            adminDashboard: "📊 Dashboard",
+            manageRegions: "🗺️ Manage Regions",
+            manageTowns: "🏘️ Manage Towns",
+            manageUsers: "👥 Manage Users",
+            systemSettings: "⚙️ System Settings",
+            nationalReports: "📈 National Reports"
+        },
+        
+        // Common
+        common: {
+            submit: "Submit",
+            cancel: "Cancel",
+            save: "Save",
+            edit: "Edit",
+            delete: "Delete",
+            view: "View",
+            download: "Download",
+            search: "Search",
+            filter: "Filter",
+            status: "Status",
+            actions: "Actions",
+            date: "Date",
+            amount: "Amount",
+            description: "Description",
+            loading: "Loading...",
+            success: "Success",
+            error: "Error",
+            warning: "Warning",
+            info: "Information",
+            back: "Back",
+            next: "Next",
+            previous: "Previous",
+            confirm: "Confirm",
+            processing: "Processing..."
+        },
+        
+        // Auth
+        auth: {
+            email: "Email",
+            password: "Password",
+            confirmPassword: "Confirm Password",
+            fullName: "Full Name",
+            tin: "TIN",
+            phone: "Phone",
+            businessName: "Business Name",
+            region: "Region",
+            town: "Town",
+            createAccount: "Create Account",
+            login: "Login",
+            register: "Register",
+            noAccount: "Don't have an account?",
+            haveAccount: "Already have an account?",
+            forgotPassword: "Forgot Password?",
+            loginFailed: "Login failed. Please try again."
+        },
+        
+        // Taxpayer Dashboard
+        taxpayer: {
+            dashboard: "Taxpayer Dashboard",
+            currentYearTax: "Current Year Tax",
+            nextYearPrediction: "Next Year Prediction",
+            totalPaid: "Total Paid (YTD)",
+            paymentStatus: "Payment Status",
+            tccStatus: "TCC Status",
+            eligible: "Eligible",
+            notEligible: "Not Eligible",
+            payNow: "PAY NOW",
+            viewDetails: "View Details",
+            recentDeclarations: "Recent Declarations",
+            futurePredictions: "Future Predictions",
+            quickActions: "Quick Actions",
+            yourCategory: "Your Tax Category",
+            complianceStatus: "Compliance Status",
+            profileVerification: "Profile Verification",
+            complete: "Complete",
+            pending: "Pending",
+            upToDate: "Up to Date",
+            goodStanding: "Good Standing"
+        },
+        
+        // TCC
+        tcc: {
+            apply: "Apply for TCC",
+            myApplications: "My TCC Applications",
+            applicationNumber: "Application #",
+            purpose: "Purpose",
+            submittedDate: "Submitted Date",
+            status: "Status",
+            certificateNumber: "Certificate #",
+            validUntil: "Valid Until",
+            actions: "Actions",
+            download: "Download",
+            view: "View",
+            approved: "Approved",
+            rejected: "Rejected",
+            pending: "Pending",
+            businessLicenseRenewal: "Business License Renewal",
+            bankLoan: "Bank Loan",
+            governmentTender: "Government Tender",
+            taxClearance: "Tax Clearance",
+            other: "Other"
+        },
+        
+        // Payment
+        payment: {
+            taxPayment: "Tax Payment",
+            amountDue: "Amount Due",
+            paymentMethod: "Payment Method",
+            accountNumber: "Account Number",
+            uploadReceipt: "Upload Receipt",
+            confirmPayment: "Confirm Payment",
+            submitForVerification: "Submit for Verification",
+            paymentHistory: "Payment History",
+            paymentDate: "Payment Date",
+            transactionId: "Transaction ID",
+            verifiedBy: "Verified By",
+            receipt: "Receipt",
+            telebirr: "Telebirr",
+            cbe: "Commercial Bank of Ethiopia",
+            awash: "Awash Bank",
+            dashen: "Dashen Bank"
+        },
+        
+        // Admin
+        admin: {
+            pendingReviews: "Pending Reviews",
+            totalTaxpayers: "Total Taxpayers",
+            totalCollected: "Total Collected",
+            complianceRate: "Compliance Rate",
+            approve: "Approve",
+            reject: "Reject",
+            needsMoreInfo: "Needs More Info",
+            review: "Review",
+            verify: "Verify",
+            category: "Category",
+            formula: "Formula",
+            minIncome: "Min Income",
+            maxIncome: "Max Income",
+            requiresReview: "Requires Review",
+            autoApprove: "Auto-Approve",
+            createCategory: "Create Category",
+            editCategory: "Edit Category",
+            taxpayerList: "Taxpayer List",
+            unpaidTaxes: "Unpaid Taxes",
+            generateReport: "Generate Report"
+        },
+        
+        // Languages
+        languages: {
+            en: "English",
+            am: "አማርኛ",
+            om: "Afaan Oromoo",
+            so: "Soomaali"
+        }
     },
-    sections: {
-      overview: 'Overview',
-      workflow: 'Clearance Workflow',
-      taxTools: 'Tax Utilities',
-      administration: 'Administration',
-      governance: 'Governance & Audit'
+    
+    am: {
+        // App
+        appName: "የኢትዮጵያ ግብር ንጹህነት ሲስተም",
+        welcome: "እንኳን ደህና መጡ",
+        
+        // Navigation
+        nav: {
+            superAdmin: "⚡ ከፍተኛ አስተዳዳሪ",
+            regionalAdmin: "🏞️ ክልል አስተዳዳሪ",
+            townAdmin: "🏛️ የከተማ አስተዳዳሪ",
+            taxpayer: "💼 ግብር ከፋይ",
+            dashboard: "ዳሽቦርድ",
+            profile: "👤 መገለጫ",
+            logout: "🚪 ውጣ",
+            login: "🔐 ግባ",
+            register: "📝 ተመዝገብ",
+            about: "ℹ️ ስለ እኛ",
+            contact: "📞 አግኙን",
+            
+            // Taxpayer links
+            tccApplications: "📋 የTCC ማመልከቻዎች",
+            payTaxes: "💰 ግብር ክፈሉ",
+            paymentHistory: "📈 የክፍያ ታሪክ",
+            deadlines: "📅 የጊዜ ገደቦች",
+            taxCalculator: "🧮 ግብር ማስያ",
+            taxPredictions: "🔮 የግብር ትንበያ",
+            financialDashboard: "📊 የፋይናንስ ዳሽቦርድ",
+            
+            // Town Admin links
+            townDashboard: "📊 ዳሽቦርድ",
+            taxManager: "📋 የግብር አስተዳዳሪ",
+            reviewReceipts: "📄 ደረሰኞችን መርምር",
+            tccReview: "📋 የTCC ማመልከቻዎች",
+            statistics: "📈 ስታቲስቲክስ",
+            townReports: "📊 የከተማ ሪፖርቶች",
+            
+            // Regional Admin links
+            regionalDashboard: "📊 ዳሽቦርድ",
+            manageTowns: "🏘️ ከተሞችን አስተዳድር",
+            townAdmins: "👥 የከተማ አስተዳዳሪዎች",
+            regionalTaxTypes: "📋 የግብር አይነቶች",
+            regionalReports: "📊 ክልላዊ ሪፖርቶች",
+            performance: "📈 አፈጻጸም",
+            
+            // Super Admin links
+            adminDashboard: "📊 ዳሽቦርድ",
+            manageRegions: "🗺️ ክልሎችን አስተዳድር",
+            manageTowns: "🏘️ ከተሞችን አስተዳድር",
+            manageUsers: "👥 ተጠቃሚዎችን አስተዳድር",
+            systemSettings: "⚙️ የሲስተም ቅንብሮች",
+            nationalReports: "📈 ብሔራዊ ሪፖርቶች"
+        },
+        
+        // Common
+        common: {
+            submit: "አስገባ",
+            cancel: "ሰርዝ",
+            save: "አስቀምጥ",
+            edit: "አርትዕ",
+            delete: "ሰርዝ",
+            view: "ተመልከት",
+            download: "አውርድ",
+            search: "ፈልግ",
+            filter: "አጣራ",
+            status: "ሁኔታ",
+            actions: "ድርጊቶች",
+            date: "ቀን",
+            amount: "መጠን",
+            description: "መግለጫ",
+            loading: "በመጫን ላይ...",
+            success: "ተሳክቷል",
+            error: "ስህተት",
+            warning: "ማስጠንቀቂያ",
+            info: "መረጃ",
+            back: "ተመለስ",
+            next: "ቀጣይ",
+            previous: "ቀዳሚ",
+            confirm: "አረጋግጥ",
+            processing: "በሂደት ላይ..."
+        },
+        
+        // Auth
+        auth: {
+            email: "ኢሜይል",
+            password: "የይለፍ ቃል",
+            confirmPassword: "የይለፍ ቃል አረጋግጥ",
+            fullName: "ሙሉ ስም",
+            tin: "ቲን",
+            phone: "ስልክ",
+            businessName: "የንግድ ስም",
+            region: "ክልል",
+            town: "ከተማ",
+            createAccount: "መለያ ፍጠር",
+            login: "ግባ",
+            register: "ተመዝገብ",
+            noAccount: "መለያ የለዎትም?",
+            haveAccount: "ቀድሞውኑ መለያ አለዎት?",
+            forgotPassword: "የይለፍ ቃል ረስተዋል?",
+            loginFailed: "መግባት አልተሳካም። እንደገና ይሞክሩ።"
+        }
     },
-    roles: {
-      super_admin: 'Super Administrator',
-      federal_admin: 'Federal Administrator',
-      regional_admin: 'Regional Tax Administrator',
-      tax_officer: 'Tax Officer',
-      tax_inspector: 'Tax Inspector',
-      finance_officer: 'Finance Officer',
-      approval_officer: 'Approval Officer',
-      taxpayer: 'Taxpayer'
+    
+    om: {
+        // App
+        appName: "Sistimii Qulqullina Gibirii Itoophiyaa",
+        welcome: "Baga Nagaan Dhuftan",
+        
+        // Navigation
+        nav: {
+            superAdmin: "⚡ Admin Guddaa",
+            regionalAdmin: "🏞️ Admin Naannoo",
+            townAdmin: "🏛️ Admin Magaalaa",
+            taxpayer: "💼 Gibirii Kaffalu",
+            dashboard: "Dashboard",
+            profile: "👤 Profile",
+            logout: "🚪 Ba'i",
+            login: "🔐 Seeni",
+            register: "📝 Galmee",
+            about: "ℹ️ Waa'ee",
+            contact: "📞 Quunnamti",
+            
+            // Taxpayer links
+            tccApplications: "📋 Iyyata TCC",
+            payTaxes: "💰 Gibirii Kaffal",
+            paymentHistory: "📈 Seenaa Kaffaltii",
+            deadlines: "📅 Yeroo Xumuraa",
+            taxCalculator: "🧮 Herrega Gibirii",
+            taxPredictions: "🔮 Raagi Gibirii",
+            financialDashboard: "📊 Dashboordii Maallaqaa",
+            
+            // Town Admin links
+            townDashboard: "📊 Dashboordii",
+            taxManager: "📋 Bulchaa Gibirii",
+            reviewReceipts: "📄 Risiitii Mirkaneessi",
+            tccReview: "📋 Iyyata TCC",
+            statistics: "📈 Istaatistiksii",
+            townReports: "📊 Gabaasa Magaalaa",
+            
+            // Regional Admin links
+            regionalDashboard: "📊 Dashboordii",
+            manageTowns: "🏘️ Bulchuu Magaalota",
+            townAdmins: "👥 Admin Magaalota",
+            regionalTaxTypes: "📋 Gosa Gibirii",
+            regionalReports: "📊 Gabaasa Naannoo",
+            performance: "📈 Hojii",
+            
+            // Super Admin links
+            adminDashboard: "📊 Dashboordii",
+            manageRegions: "🗺️ Bulchuu Naannolee",
+            manageTowns: "🏘️ Bulchuu Magaalota",
+            manageUsers: "👥 Bulchuu Fayyadamtoota",
+            systemSettings: "⚙️ Sirreeffama Sistimii",
+            nationalReports: "📈 Gabaasa Biyyaalessaa"
+        },
+        
+        // Common
+        common: {
+            submit: "Ergi",
+            cancel: "Haqi",
+            save: "Qabi",
+            edit: "Gulaali",
+            delete: "Haqi",
+            view: "Ilaali",
+            download: "Buusi",
+            search: "Barbaadi",
+            filter: "Calali",
+            status: "Haala",
+            actions: "Gochoota",
+            date: "Guyyaa",
+            amount: "Baay'ina",
+            description: "Ibsa",
+            loading: "Fe'aa...",
+            success: "Milkaa'ee",
+            error: "Dogoggora",
+            warning: "Akeekka",
+            info: "Odeeffannoo",
+            back: "Duuba",
+            next: "Itti aanu",
+            previous: "Kan duraa",
+            confirm: "Mirkaneessi",
+            processing: "Hojiirra..."
+        },
+        
+        // Auth
+        auth: {
+            email: "Imeelii",
+            password: "Jecha Iggita",
+            confirmPassword: "Jecha Iggita Mirkaneessi",
+            fullName: "Maqaa Guutuu",
+            tin: "TIN",
+            phone: "Bilbila",
+            businessName: "Maqaa Daldalaa",
+            region: "Naannoo",
+            town: "Magaalaa",
+            createAccount: "Akaawuntii Uumi",
+            login: "Seeni",
+            register: "Galmee",
+            noAccount: "Akaawuntii hin qabduu?",
+            haveAccount: "Duraanii akaawuntii qabduu?",
+            forgotPassword: "Jecha iggita dagattee?",
+            loginFailed: "Seenuun milkaa'ee hin jiru. Irra deebii yaali."
+        }
     },
-    common: {
-      submit: 'Submit',
-      cancel: 'Cancel',
-      save: 'Save Changes',
-      edit: 'Edit',
-      delete: 'Delete',
-      view: 'View',
-      download: 'Download',
-      search: 'Search',
-      searchPlaceholder: 'Search reference, TIN, taxpayer, or certificate...',
-      filter: 'Filter',
-      reset: 'Reset',
-      status: 'Status',
-      actions: 'Actions',
-      date: 'Date',
-      amount: 'Amount',
-      description: 'Description',
-      loading: 'Loading...',
-      noData: 'No records found matching your criteria.',
-      back: 'Back',
-      confirm: 'Confirm',
-      exportCsv: 'Export CSV',
-      refresh: 'Refresh',
-      lightMode: 'Light Mode',
-      darkMode: 'Dark Mode',
-      allStatuses: 'All Statuses',
-      allRegions: 'All Regions',
-      allOffices: 'All Tax Offices'
-    },
-    auth: {
-      email: 'Email Address',
-      password: 'Password',
-      confirmPassword: 'Confirm Password',
-      fullName: 'Full Name',
-      tin: 'Taxpayer Identification Number (TIN)',
-      fayda: 'Fayda Number (Optional)',
-      nationalId: 'National ID Number (Optional)',
-      phone: 'Phone Number',
-      businessName: 'Business / Trade Name',
-      category: 'Taxpayer Category',
-      individual: 'Individual',
-      business: 'Business / PLC',
-      region: 'Region / City Administration',
-      office: 'Tax Office / Branch',
-      createAccount: 'Create Taxpayer Account',
-      login: 'Sign In',
-      register: 'Register',
-      noAccount: "Don't have an account?",
-      haveAccount: 'Already registered?',
-      forgotPassword: 'Forgot Password?',
-      resetPassword: 'Reset Password',
-      loginTitle: 'Sign in to Ethiopian Tax Clearance Portal'
-    },
-    dashboard: {
-      totalTaxpayers: 'Registered Taxpayers',
-      totalApplications: 'Total Applications',
-      pendingApplications: 'Pending Intake',
-      underReview: 'In Review & Assessment',
-      approvedApplications: 'Approved',
-      rejectedApplications: 'Rejected',
-      issuedCertificates: 'Issued Certificates',
-      expiringCertificates: 'Expiring Within 30d',
-      pendingPayments: 'Payments to Verify',
-      verifiedRevenue: 'Verified Revenue (ETB)',
-      statusChartTitle: 'Application Status Distribution',
-      trendsChartTitle: 'Monthly Application Trends',
-      regionalTableTitle: 'Regional Performance Overview',
-      pendingTasksTitle: 'Action Required Queue',
-      recentActivityTitle: 'Recent Workflow Activity'
-    },
-    statuses: {
-      SUBMITTED: 'Submitted',
-      UNDER_INITIAL_REVIEW: 'Under Initial Review',
-      CORRECTION_REQUIRED: 'Correction Required',
-      RESUBMITTED: 'Resubmitted',
-      ACCEPTED_FOR_ASSESSMENT: 'In Assessment',
-      PENDING_APPROVAL: 'Pending Approval',
-      APPROVED: 'Approved',
-      REJECTED: 'Rejected',
-      RETURNED_FOR_REVIEW: 'Returned for Review',
-      CLEAR: 'Clear',
-      OUTSTANDING_TAX: 'Outstanding Tax',
-      UNDER_INVESTIGATION: 'Under Investigation',
-      ADDITIONAL_DOCUMENTS_REQUIRED: 'Docs Required',
-      NOT_REQUIRED: 'Not Required',
-      PENDING: 'Pending',
-      VERIFIED: 'Verified',
-      ACTIVE: 'Active',
-      EXPIRING_SOON: 'Expiring Soon',
-      EXPIRED: 'Expired',
-      REVOKED: 'Revoked',
-      REPLACED: 'Replaced'
-    },
-    workflow: {
-      applyNew: 'New TCC Application',
-      purpose: 'Clearance Purpose',
-      jurisdiction: 'Jurisdiction & Tax Office',
-      documents: 'Supporting Documents',
-      initialReview: 'Initial Review',
-      taxAssessment: 'Tax Assessment',
-      paymentVerification: 'Payment Verification',
-      finalApproval: 'Final Approval',
-      certificate: 'Clearance Certificate',
-      historyTimeline: 'Application Audit Timeline',
-      submitEvidence: 'Submit Payment Evidence',
-      verifyPayment: 'Verify Payment',
-      rejectPayment: 'Reject Payment',
-      approveAndIssue: 'Approve & Issue Certificate',
-      rejectApplication: 'Reject Application',
-      returnForReview: 'Return for Review',
-      resubmitCorrections: 'Resubmit Corrections',
-      downloadEnPdf: 'Download PDF (English)',
-      downloadAmPdf: 'Download PDF (Amharic)'
-    },
-    verify: {
-      title: 'Public Certificate Verification',
-      subtitle: 'Verify authenticity of any Ethiopian Tax Clearance Certificate using its number or QR code.',
-      placeholder: 'Enter certificate number (e.g. TCC-ETH-2026-000101)',
-      verifyBtn: 'Verify Certificate',
-      validMessage: 'Certificate is Authentic and Active',
-      invalidMessage: 'Certificate Not Found or Invalid',
-      revokedMessage: 'Certificate Has Been Revoked',
-      expiredMessage: 'Certificate Has Expired'
+    
+    so: {
+        // App
+        appName: "Nidaamka Canshuurta Itoobiya",
+        welcome: "Soo Dhawaaw",
+        
+        // Navigation
+        nav: {
+            superAdmin: "⚡ Maamule Sare",
+            regionalAdmin: "🏞️ Maamule Gobol",
+            townAdmin: "🏛️ Maamule Magaalo",
+            taxpayer: "💼 Bixiyaha Canshuurta",
+            dashboard: "Dashboard",
+            profile: "👤 Profile",
+            logout: "🚪 Ka Bixi",
+            login: "🔐 Gali",
+            register: "📝 Isdiiwaan geli",
+            about: "ℹ️ Ku saabsan",
+            contact: "📞 La xiriir",
+            
+            // Taxpayer links
+            tccApplications: "📋 Codsiyada TCC",
+            payTaxes: "💰 Bixi Canshuurta",
+            paymentHistory: "📈 Taariikhda Bixinta",
+            deadlines: "📅 Wakhtiyada Dhamaadka",
+            taxCalculator: "🧮 Xisaabiyaha Canshuurta",
+            taxPredictions: "🔮 Saadaasha Canshuurta",
+            financialDashboard: "📊 Dashboard-ka Maaliyadda",
+            
+            // Town Admin links
+            townDashboard: "📊 Dashboard",
+            taxManager: "📋 Maamulaha Canshuurta",
+            reviewReceipts: "📄 Hubi Rasiidka",
+            tccReview: "📋 Codsiyada TCC",
+            statistics: "📈 Tirakoob",
+            townReports: "📊 Warbixinta Magaalada",
+            
+            // Regional Admin links
+            regionalDashboard: "📊 Dashboard",
+            manageTowns: "🏘️ Maamul Magaalooyinka",
+            townAdmins: "👥 Maamulayaasha Magaalooyinka",
+            regionalTaxTypes: "📋 Noocyada Canshuurta",
+            regionalReports: "📊 Warbixinta Gobolka",
+            performance: "📈 Waxqabadka",
+            
+            // Super Admin links
+            adminDashboard: "📊 Dashboard",
+            manageRegions: "🗺️ Maamul Gobollada",
+            manageTowns: "🏘️ Maamul Magaalooyinka",
+            manageUsers: "👥 Maamul Isticmaalayaasha",
+            systemSettings: "⚙️ Dejinta Nidaamka",
+            nationalReports: "📈 Warbixinta Qaranka"
+        },
+        
+        // Common
+        common: {
+            submit: "Gudbi",
+            cancel: "Jooji",
+            save: "Kaydi",
+            edit: "Wax ka badal",
+            delete: "Tirtir",
+            view: "Eeg",
+            download: "Soo deji",
+            search: "Raadi",
+            filter: "Shaandheey",
+            status: "Xaalad",
+            actions: "Ficillo",
+            date: "Taariikh",
+            amount: "Qadarka",
+            description: "Sharaxaad",
+            loading: "Soconaya...",
+            success: "Guul",
+            error: "Khalad",
+            warning: "Digniin",
+            info: "Macluumaad",
+            back: "Dib u noqo",
+            next: "Xiga",
+            previous: "Hore",
+            confirm: "Xaqiiji",
+            processing: "Wax ka qabasho socota..."
+        },
+        
+        // Auth
+        auth: {
+            email: "Iimayl",
+            password: "Furaha",
+            confirmPassword: "Xaqiiji Furaha",
+            fullName: "Magaca Oo Dhan",
+            tin: "TIN",
+            phone: "Telefoon",
+            businessName: "Magaca Ganacsiga",
+            region: "Gobol",
+            town: "Magaalo",
+            createAccount: "Abuur Akoon",
+            login: "Gali",
+            register: "Isdiiwaan geli",
+            noAccount: "Akoon ma lihid?",
+            haveAccount: "Horey akoon u lihid?",
+            forgotPassword: "Furaha waa iloowday?",
+            loginFailed: "Galitaankii wuu fashilmay. Fadlan markale isku day."
+        }
     }
-  },
-  am: {
-    appName: 'የኢትዮጵያ የግብር ንጹህነት ማረጋገጫ ሲስተም',
-    ministryName: 'የገቢዎች ሚኒስቴር · የኢትዮጵያ ፌዴራላዊ ዲሞክራሲያዊ ሪፐብሊክ',
-    welcome: 'እንኳን ደህና መጡ',
-    nav: {
-      dashboard: 'ዳሽቦርድ',
-      applications: 'ማመልከቻዎች',
-      newApplication: 'አዲስ ማመልከቻ',
-      certificates: 'የምስክር ወረቀቶች',
-      verifyCertificate: 'ሰርተፍኬት አረጋግጥ',
-      taxCalculator: 'የግብር ማስያ',
-      taxPredictions: 'የግብር ትንበያ',
-      paymentHistory: 'የክፍያ ታሪክ',
-      deadlines: 'የግብር ጊዜ ገደቦች',
-      regionsOffices: 'ክልሎችና ጽ/ቤቶች',
-      usersRoles: 'ተጠቃሚዎችና ሚናዎች',
-      reports: 'ሪፖርቶችና ትንታኔ',
-      auditLogs: 'የኦዲት መዝገቦች',
-      notifications: 'ማሳወቂያዎች',
-      settings: 'የሲስተም ቅንብሮች',
-      stamps: 'ዲጂታል ማህተሞች',
-      profile: 'የመለያ መገለጫ',
-      logout: 'ውጣ',
-      login: 'ግባ',
-      register: 'ተመዝገብ'
-    },
-    sections: {
-      overview: 'አጠቃላይ እይታ',
-      workflow: 'የንጹህነት የስራ ሂደት',
-      taxTools: 'የግብር አገልግሎቶች',
-      administration: 'አስተዳደር',
-      governance: 'ቁጥጥርና ኦዲት'
-    },
-    roles: {
-      super_admin: 'ከፍተኛ አስተዳዳሪ',
-      federal_admin: 'ፌዴራል አስተዳዳሪ',
-      regional_admin: 'የክልል ግብር አስተዳዳሪ',
-      tax_officer: 'የግብር ኦፊሰር',
-      tax_inspector: 'የግብር ኢንስፔክተር',
-      finance_officer: 'የፋይናንስ ኦፊሰር',
-      approval_officer: 'የማጽደቂያ ኦፊሰር',
-      taxpayer: 'ግብር ከፋይ'
-    },
-    common: {
-      submit: 'አስገባ',
-      cancel: 'ሰርዝ',
-      save: 'ለውጦችን አስቀምጥ',
-      edit: 'አርትዕ',
-      delete: 'አጥፋ',
-      view: 'ተመልከት',
-      download: 'አውርድ',
-      search: 'ፈልግ',
-      searchPlaceholder: 'ማመልከቻ ቁጥር፣ TIN፣ ግብር ከፋይ ወይም ሰርተፍኬት ፈልግ...',
-      filter: 'አጣራ',
-      reset: 'ዳግም አስጀምር',
-      status: 'ሁኔታ',
-      actions: 'ድርጊቶች',
-      date: 'ቀን',
-      amount: 'መጠን',
-      description: 'መግለጫ',
-      loading: 'በመጫን ላይ...',
-      noData: 'ምንም መረጃ አልተገኘም።',
-      back: 'ተመለስ',
-      confirm: 'አረጋግጥ',
-      exportCsv: 'CSV አውርድ',
-      refresh: 'አድስ',
-      lightMode: 'ብሩህ ገጽታ',
-      darkMode: 'ጨለማ ገጽታ',
-      allStatuses: 'ሁሉም ሁኔታዎች',
-      allRegions: 'ሁሉም ክልሎች',
-      allOffices: 'ሁሉም ጽ/ቤቶች'
-    },
-    auth: {
-      email: 'ኢሜይል አድራሻ',
-      password: 'የይለፍ ቃል',
-      confirmPassword: 'የይለፍ ቃል አረጋግጥ',
-      fullName: 'ሙሉ ስም',
-      tin: 'የግብር ከፋይ መለያ ቁጥር (TIN)',
-      fayda: 'የፋይዳ ቁጥር (አማራጭ)',
-      nationalId: 'ብሔራዊ መታወቂያ ቁጥር (አማራጭ)',
-      phone: 'ስልክ ቁጥር',
-      businessName: 'የንግድ ስም',
-      category: 'የግብር ከፋይ ምድብ',
-      individual: 'ግለሰብ',
-      business: 'ድርጅት / ንግድ',
-      region: 'ክልል / ከተማ አስተዳደር',
-      office: 'የግብር ጽ/ቤት / ቅርንጫፍ',
-      createAccount: 'የግብር ከፋይ መለያ ፍጠር',
-      login: 'ግባ',
-      register: 'ተመዝገብ',
-      noAccount: 'መለያ የለዎትም?',
-      haveAccount: 'ቀድሞውኑ መለያ አለዎት?',
-      forgotPassword: 'የይለፍ ቃል ረስተዋል?',
-      resetPassword: 'የይለፍ ቃል ቀይር',
-      loginTitle: 'ወደ የኢትዮጵያ ግብር ንጹህነት ሲስተም ይግቡ'
-    },
-    dashboard: {
-      totalTaxpayers: 'የተመዘገቡ ግብር ከፋዮች',
-      totalApplications: 'ጠቅላላ ማመልከቻዎች',
-      pendingApplications: 'በመጠባበቅ ላይ',
-      underReview: 'በግምገማ ላይ',
-      approvedApplications: 'የጸደቁ',
-      rejectedApplications: 'ውድቅ የተደረጉ',
-      issuedCertificates: 'የወጡ ሰርተፍኬቶች',
-      expiringCertificates: 'በ30 ቀን ውስጥ የሚያበቁ',
-      pendingPayments: 'ማረጋገጫ የሚጠብቁ ክፍያዎች',
-      verifiedRevenue: 'የተረጋገጠ ገቢ (ETB)',
-      statusChartTitle: 'የማመልከቻዎች ሁኔታ ክፍፍል',
-      trendsChartTitle: 'ወርሃዊ የማመልከቻ ሂደት',
-      regionalTableTitle: 'የክልሎች አፈጻጸም',
-      pendingTasksTitle: 'ትኩረት የሚፈልጉ ስራዎች',
-      recentActivityTitle: 'የቅርብ ጊዜ እንቅስቃሴዎች'
-    },
-    statuses: {
-      SUBMITTED: 'ገብቷል',
-      UNDER_INITIAL_REVIEW: 'በመጀመሪያ ግምገማ ላይ',
-      CORRECTION_REQUIRED: 'ማስተካከያ ያስፈልጋል',
-      RESUBMITTED: 'እንደገና ገብቷል',
-      ACCEPTED_FOR_ASSESSMENT: 'በግብር ግምገማ ላይ',
-      PENDING_APPROVAL: 'ማጽደቂያ ይጠብቃል',
-      APPROVED: 'ጸድቋል',
-      REJECTED: 'ውድቅ ተደርጓል',
-      RETURNED_FOR_REVIEW: 'ለግምገማ ተመልሷል',
-      CLEAR: 'ንጹህ (እዳ የለም)',
-      OUTSTANDING_TAX: 'ያልተከፈለ ግብር አለ',
-      UNDER_INVESTIGATION: 'በምርመራ ላይ',
-      ADDITIONAL_DOCUMENTS_REQUIRED: 'ተጨማሪ ሰነድ ያስፈልጋል',
-      NOT_REQUIRED: 'አያስፈልግም',
-      PENDING: 'በመጠባበቅ ላይ',
-      VERIFIED: 'ተረጋግጧል',
-      ACTIVE: 'ንቁ (የሚሰራ)',
-      EXPIRING_SOON: 'በቅርቡ ያበቃል',
-      EXPIRED: 'ጊዜው አልፏል',
-      REVOKED: 'ተሰርዟል',
-      REPLACED: 'ተተክቷል'
-    },
-    workflow: {
-      applyNew: 'አዲስ የTCC ማመልከቻ',
-      purpose: 'የማመልከቻ ዓላማ',
-      jurisdiction: 'ክልልና የግብር ጽ/ቤት',
-      documents: 'ደጋፊ ሰነዶች',
-      initialReview: 'የመጀመሪያ ግምገማ',
-      taxAssessment: 'የግብር ግምገማ',
-      paymentVerification: 'የክፍያ ማረጋገጫ',
-      finalApproval: 'የመጨረሻ ማጽደቂያ',
-      certificate: 'የንጹህነት የምስክር ወረቀት',
-      historyTimeline: 'የማመልከቻ ታሪክ',
-      submitEvidence: 'የክፍያ ማስረጃ አስገባ',
-      verifyPayment: 'ክፍያ አረጋግጥ',
-      rejectPayment: 'ክፍያ ውድቅ አድርግ',
-      approveAndIssue: 'አጽድቅና ሰርተፍኬት ስጥ',
-      rejectApplication: 'ማመልከቻ ውድቅ አድርግ',
-      returnForReview: 'ለግምገማ መልስ',
-      resubmitCorrections: 'ማስተካከያ አስገባ',
-      downloadEnPdf: 'PDF አውርድ (English)',
-      downloadAmPdf: 'PDF አውርድ (አማርኛ)'
-    },
-    verify: {
-      title: 'የህዝብ የምስክር ወረቀት ማረጋገጫ',
-      subtitle: 'የማንኛውንም የኢትዮጵያ ግብር ንጹህነት የምስክር ወረቀት ትክክለኛነት በቁጥሩ ወይም በQR ኮድ ያረጋግጡ።',
-      placeholder: 'የምስክር ወረቀት ቁጥር ያስገቡ (ለምሳሌ TCC-ETH-2026-000101)',
-      verifyBtn: 'ሰርተፍኬት አረጋግጥ',
-      validMessage: 'የምስክር ወረቀቱ ትክክለኛና በስራ ላይ ያለ ነው',
-      invalidMessage: 'የምስክር ወረቀቱ አልተገኘም',
-      revokedMessage: 'የምስክር ወረቀቱ ተሰርዟል',
-      expiredMessage: 'የምስክር ወረቀቱ ጊዜው አልፏል'
-    }
-  }
 };
 
 export const LanguageProvider = ({ children }) => {
-  const [language, setLanguage] = useState(() => {
-    const saved = localStorage.getItem('language');
-    return saved && translations[saved] ? saved : 'en';
-  });
+    const [language, setLanguage] = useState('en');
 
-  useEffect(() => {
-    document.documentElement.dir = 'ltr';
-    document.documentElement.lang = language;
-  }, [language]);
-
-  const changeLanguage = (langCode) => {
-    if (translations[langCode]) {
-      setLanguage(langCode);
-      localStorage.setItem('language', langCode);
-    }
-  };
-
-  const t = (key) => {
-    const keys = key.split('.');
-    let value = translations[language] || translations.en;
-    for (const k of keys) {
-      if (value && value[k] !== undefined) {
-        value = value[k];
-      } else {
-        let fallback = translations.en;
-        for (const fk of keys) {
-          fallback = fallback?.[fk];
+    useEffect(() => {
+        // Load saved language from localStorage
+        const savedLanguage = localStorage.getItem('language');
+        if (savedLanguage && translations[savedLanguage]) {
+            setLanguage(savedLanguage);
         }
-        return fallback !== undefined ? fallback : key;
-      }
-    }
-    return value !== undefined ? value : key;
-  };
+    }, []);
 
-  return (
-    <LanguageContext.Provider value={{ language, changeLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
+    const changeLanguage = (langCode) => {
+        if (translations[langCode]) {
+            setLanguage(langCode);
+            localStorage.setItem('language', langCode);
+            // Set dir attribute for RTL languages if needed
+            document.documentElement.dir = 'ltr'; // All Ethiopian languages are LTR
+            document.documentElement.lang = langCode;
+        }
+    };
+
+    const t = (key) => {
+        const keys = key.split('.');
+        let value = translations[language];
+        
+        for (const k of keys) {
+            if (value && value[k] !== undefined) {
+                value = value[k];
+            } else {
+                console.warn(`Translation missing for key: ${key} in language: ${language}`);
+                // Fallback to English
+                let fallback = translations.en;
+                for (const fk of keys) {
+                    fallback = fallback?.[fk];
+                }
+                return fallback || key;
+            }
+        }
+        
+        return value || key;
+    };
+
+    return (
+        <LanguageContext.Provider value={{ language, changeLanguage, t }}>
+            {children}
+        </LanguageContext.Provider>
+    );
 };
 
 export const useLanguage = () => {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
-  }
-  return context;
+    const context = useContext(LanguageContext);
+    if (!context) {
+        throw new Error('useLanguage must be used within a LanguageProvider');
+    }
+    return context;
 };

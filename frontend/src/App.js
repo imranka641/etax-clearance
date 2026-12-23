@@ -1,169 +1,190 @@
 import React from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { BrowserRouter as Router, Navigate, Route, Routes, useParams } from 'react-router-dom';
-import { ThemeProvider } from './contexts/ThemeContext';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { LanguageProvider } from './contexts/LanguageContext';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import AppShell from './components/layout/AppShell';
-import HomePage from './components/pages/HomePage';
-import DashboardPage from './components/pages/DashboardPage';
-import ApplicationsListPage from './components/pages/ApplicationsListPage';
-import NewApplicationPage from './components/pages/NewApplicationPage';
-import ApplicationDetailPage from './components/pages/ApplicationDetailPage';
-import CertificatesPage from './components/pages/CertificatesPage';
-import RegionsOfficesPage from './components/pages/RegionsOfficesPage';
-import UsersRolesPage from './components/pages/UsersRolesPage';
-import ReportsAnalyticsPage from './components/pages/ReportsAnalyticsPage';
-import AuditLogsPage from './components/pages/AuditLogsPage';
-import SystemSettingsPage from './components/pages/SystemSettingsPage';
-import NotificationsPage from './components/pages/NotificationsPage';
+import Navigation from './components/common/Navigation';
 import Login from './components/auth/Login';
 import RegisterWithLocation from './components/auth/RegisterWithLocation';
-import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
-import ResetPasswordPage from './components/auth/ResetPasswordPage';
-import AccessDeniedPage from './components/auth/AccessDeniedPage';
-import UserProfile from './components/common/UserProfile';
-import VerifyCertificate from './components/verification/VerifyCertificate';
-import TaxCalculator from './components/tax/TaxCalculator';
-import TaxPredictionDashboard from './components/tax/TaxPredictionDashboard';
-import PaymentHistory from './components/tax/PaymentHistory';
+import TaxpayerDashboard from './components/dashboard/TaxpayerDashboard';
+import TCCApplication from './components/dashboard/TCCApplication';
+import StaffDashboard from './components/staff/StaffDashboard';
+import ApplicationReview from './components/staff/ApplicationReview';
+import TaxPaymentDashboard from './components/tax/TaxPaymentDashboard';
+import EnhancedTaxPaymentForm from './components/tax/EnhancedTaxPaymentForm';
 import TaxDeadlines from './components/tax/TaxDeadlines';
-import TaxPaymentPage from './components/tax/TaxPaymentPage';
-import TaxpayerFinancialDashboard from './components/tax/TaxpayerFinancialDashboard';
-import EnhancedTaxpayerDashboard from './components/tax/EnhancedTaxpayerDashboard';
-import StampManagement from './components/admin/StampManagement';
+import PaymentHistory from './components/tax/PaymentHistory';
+import TaxCalculator from './components/tax/TaxCalculator';
+import TaxProfile from './components/tax/TaxProfile';
+import SuperAdminDashboard from './components/admin/SuperAdminDashboard';
+import RegionalAdminDashboard from './components/admin/RegionalAdminDashboard';
+import TownAdminDashboard from './components/admin/TownAdminDashboard';
+import RegionalTowns from './components/admin/regional/RegionalTowns';
+import RegionalAdmins from './components/admin/regional/RegionalAdmins';
+import RegionalReports from './components/admin/regional/RegionalReports';
+import ReceiptReviewQueue from './components/staff/ReceiptReviewQueue';
+import ReceiptReviewDetail from './components/staff/ReceiptReviewDetail';
+import TCCReviewDetail from './components/staff/TCCReviewDetail';
+import UserProfile from './components/common/UserProfile';
+import TownManagement from './components/admin/regional/TownManagement';
+import TaxPredictionDashboard from './components/tax/TaxPredictionDashboard';
+import TestVerification from './components/verification/TestVerification';
+import PlaceholderPage from './components/PlaceholderPage';
 import NotFoundPage from './components/NotFoundPage';
+import TaxpayerInitialSubmission from './components/tax/TaxpayerInitialSubmission';
+import PendingVerification from './components/tax/PendingVerification';
+import TownTaxManager from './components/admin/TownTaxManager';
+import TCCApplicationPage from './components/tcc/TCCApplicationPage';
+import MyTCCApplications from './components/tcc/MyTCCApplications';
+import TCCCertificate from './components/tcc/TCCCertificate';
+import EnhancedTaxpayerDashboard from './components/tax/EnhancedTaxpayerDashboard';
+import TaxPaymentPage from './components/tax/TaxPaymentPage';
+import TownTCCReview from './components/admin/TownTCCReview';
+import StampManagement from './components/admin/StampManagement';
+import TownStatistics from './components/town/TownStatistics';
+import TownReports from './components/town/TownReports';
+import RegionalTaxTypes from './components/regional/RegionalTaxTypes';
+import RegionalPerformance from './components/regional/RegionalPerformance';
+import TCCApplicationDetails from './components/tcc/TCCApplicationDetails';
+import TaxFinancialDashboard from './components/tax/TaxFinancialDashboard';
+import VerifyCertificate from './components/verification/VerifyCertificate';
+import TCCReviewPage from './components/admin/TCCReviewPage';
+import TownReceiptReviewDetail from './components/town/TownReceiptReviewDetail';
+import './App.css';
 
-function ProtectedRoute({ children, anyPermissions = null }) {
-  const { user, loading, hasAnyPermission } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="py-5 text-center" style={{ color: 'var(--text-muted)' }}>
-        <div className="spinner-border spinner-border-sm me-2" role="status" />
-        <span>Loading session...</span>
+// Home page component
+const HomePage = () => (
+  <div className="container mt-5">
+    <div className="row justify-content-center">
+      <div className="col-md-8">
+        <div className="card shadow">
+          <div className="card-header bg-success text-white text-center">
+            <h3 className="mb-0">Welcome to Ethiopian Tax Clearance System</h3>
+            <small>Ministry of Revenue - Ethiopia</small>
+          </div>
+          <div className="card-body">
+            <p className="lead text-center">
+              Streamlining tax compliance verification and certificate issuance through digital innovation.
+            </p>
+            
+            <div className="row mt-4">
+              <div className="col-md-6 mb-3">
+                <div className="card h-100 border-primary">
+                  <div className="card-body text-center">
+                    <h5 className="card-title text-primary">For Taxpayers</h5>
+                    <p className="card-text">
+                      Apply for Tax Clearance Certificates online, track your application status, and download digital certificates.
+                    </p>
+                    <a href="/login" className="btn btn-primary">Taxpayer Login</a>
+                  </div>
+                </div>
+              </div>
+              <div className="col-md-6 mb-3">
+                <div className="card h-100 border-success">
+                  <div className="card-body text-center">
+                    <h5 className="card-title text-success">For Administrators</h5>
+                    <p className="card-text">
+                      Town, Regional, and Super Administrators can manage tax payments and TCC applications.
+                    </p>
+                    <a href="/login" className="btn btn-success">Admin Login</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    );
-  }
-
-  if (!user) return <Navigate to="/login" replace />;
-  if (anyPermissions?.length && !hasAnyPermission(...anyPermissions)) {
-    return <Navigate to="/access-denied" replace />;
-  }
-
-  return children;
-}
-
-function ProtectedPage({ children, permissions }) {
-  return (
-    <ProtectedRoute anyPermissions={permissions}>
-      {children}
-    </ProtectedRoute>
-  );
-}
-
-function HomeRedirect() {
-  const { user, loading } = useAuth();
-  if (loading) return null;
-  return user ? <Navigate to="/dashboard" replace /> : <HomePage />;
-}
-
-function ApplicationRedirect() {
-  const { id, applicationId } = useParams();
-  const targetId = id || applicationId;
-  return <Navigate to={targetId ? `/applications/${encodeURIComponent(targetId)}` : '/applications'} replace />;
-}
-
-function AppRoutes() {
-  return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<HomeRedirect />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<RegisterWithLocation />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/access-denied" element={<AccessDeniedPage />} />
-        <Route path="/verify-certificate" element={<VerifyCertificate />} />
-        <Route path="/verify-certificate/:certificateNumber" element={<VerifyCertificate />} />
-
-        <Route path="/dashboard" element={<ProtectedPage><DashboardPage /></ProtectedPage>} />
-        <Route path="/applications" element={<ProtectedPage permissions={['applications:view_scoped', 'applications:view_own']}><ApplicationsListPage /></ProtectedPage>} />
-        <Route path="/applications/new" element={<ProtectedPage permissions={['applications:create']}><NewApplicationPage /></ProtectedPage>} />
-        <Route path="/applications/:id" element={<ProtectedPage permissions={['applications:view_scoped', 'applications:view_own']}><ApplicationDetailPage /></ProtectedPage>} />
-        <Route path="/tcc/apply" element={<Navigate to="/applications/new" replace />} />
-        <Route path="/apply-tcc" element={<Navigate to="/applications/new" replace />} />
-        <Route path="/certificates" element={<ProtectedPage permissions={['certificates:view']}><CertificatesPage /></ProtectedPage>} />
-        <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-        <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
-        <Route path="/regions-offices" element={<ProtectedPage permissions={['regions:view']}><RegionsOfficesPage /></ProtectedPage>} />
-        <Route path="/users-roles" element={<ProtectedPage permissions={['users:view']}><UsersRolesPage /></ProtectedPage>} />
-        <Route path="/reports" element={<ProtectedPage permissions={['reports:view']}><ReportsAnalyticsPage /></ProtectedPage>} />
-        <Route path="/audit-logs" element={<ProtectedPage permissions={['audit_logs:view']}><AuditLogsPage /></ProtectedPage>} />
-        <Route path="/settings" element={<ProtectedPage permissions={['settings:manage']}><SystemSettingsPage /></ProtectedPage>} />
-
-        <Route path="/tax/calculator" element={<ProtectedRoute><TaxCalculator /></ProtectedRoute>} />
-        <Route path="/tax/predict" element={<ProtectedRoute><TaxPredictionDashboard /></ProtectedRoute>} />
-        <Route path="/tax/history" element={<ProtectedRoute><PaymentHistory /></ProtectedRoute>} />
-        <Route path="/tax/deadlines" element={<ProtectedRoute><TaxDeadlines /></ProtectedRoute>} />
-        <Route path="/tax/pay/current" element={<ProtectedRoute><TaxPaymentPage /></ProtectedRoute>} />
-        <Route path="/tax/pay/:taxTypeId" element={<Navigate to="/tax/pay/current" replace />} />
-        <Route path="/tax/dashboard" element={<ProtectedRoute><EnhancedTaxpayerDashboard /></ProtectedRoute>} />
-        <Route path="/tax/financial-dashboard" element={<ProtectedRoute><TaxpayerFinancialDashboard /></ProtectedRoute>} />
-        <Route path="/stamp-management" element={<ProtectedRoute><StampManagement /></ProtectedRoute>} />
-
-        <Route path="/admin/dashboard" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/admin/regions" element={<Navigate to="/regions-offices" replace />} />
-        <Route path="/admin/towns" element={<Navigate to="/regions-offices" replace />} />
-        <Route path="/admin/users" element={<Navigate to="/users-roles" replace />} />
-        <Route path="/admin/settings" element={<Navigate to="/settings" replace />} />
-        <Route path="/admin/reports" element={<Navigate to="/reports" replace />} />
-        <Route path="/regional/dashboard" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/regional/towns" element={<Navigate to="/regions-offices" replace />} />
-        <Route path="/regional/admins" element={<Navigate to="/users-roles" replace />} />
-        <Route path="/regional/reports" element={<Navigate to="/reports" replace />} />
-        <Route path="/regional/performance" element={<Navigate to="/reports" replace />} />
-        <Route path="/regional/tax-types" element={<Navigate to="/regions-offices" replace />} />
-        <Route path="/regional/town-management" element={<Navigate to="/regions-offices" replace />} />
-        <Route path="/town/dashboard" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/town/statistics" element={<Navigate to="/reports" replace />} />
-        <Route path="/town/reports" element={<Navigate to="/reports" replace />} />
-        <Route path="/town/tax-manager" element={<Navigate to="/applications" replace />} />
-        <Route path="/town/tax-types" element={<Navigate to="/regions-offices" replace />} />
-        <Route path="/town/receipt-review" element={<Navigate to="/applications" replace />} />
-        <Route path="/town/receipt-review/:paymentId" element={<Navigate to="/applications" replace />} />
-        <Route path="/town/tcc-review" element={<Navigate to="/applications" replace />} />
-        <Route path="/town/tcc-review/:applicationId" element={<ProtectedRoute><ApplicationRedirect /></ProtectedRoute>} />
-        <Route path="/town-admin/tcc-review" element={<Navigate to="/applications" replace />} />
-        <Route path="/town-admin/tcc-review/:applicationId" element={<ProtectedRoute><ApplicationRedirect /></ProtectedRoute>} />
-        <Route path="/staff-dashboard" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/staff/applications/:id" element={<ProtectedRoute><ApplicationRedirect /></ProtectedRoute>} />
-        <Route path="/staff/receipt-review" element={<Navigate to="/applications" replace />} />
-        <Route path="/staff/receipt-review/:paymentId" element={<Navigate to="/applications" replace />} />
-        <Route path="/staff/tcc-review/:applicationId" element={<ProtectedRoute><ApplicationRedirect /></ProtectedRoute>} />
-        <Route path="/taxpayer/initial-submission" element={<Navigate to="/profile" replace />} />
-        <Route path="/taxpayer/pending-verification" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/verify/test" element={<Navigate to="/verify-certificate" replace />} />
-        <Route path="/my-tcc-applications" element={<Navigate to="/applications" replace />} />
-        <Route path="/tcc/application/:id" element={<Navigate to="/applications" replace />} />
-        <Route path="/tcc/certificate/:id" element={<Navigate to="/certificates" replace />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </AppShell>
-  );
-}
+    </div>
+  </div>
+);
 
 function App() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <AuthProvider>
-          <Router>
-            <AppRoutes />
-          </Router>
-        </AuthProvider>
-      </LanguageProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <Router>
+        <div className="App">
+          <Navigation />
+          
+          <Routes>
+            {/* ========== PUBLIC ROUTES ========== */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<RegisterWithLocation />} />
+            
+            {/* ========== COMMON ROUTES ========== */}
+            <Route path="/profile" element={<UserProfile />} />
+            <Route path="/verify-certificate" element={<VerifyCertificate />} />
+            <Route path="/stamp-management" element={<StampManagement />} />
+            
+            {/* ========== TAXPAYER ROUTES ========== */}
+            <Route path="/dashboard" element={<TaxpayerDashboard />} />
+            <Route path="/tax/financial-dashboard" element={<TaxFinancialDashboard />} />
+            <Route path="/tax/dashboard" element={<EnhancedTaxpayerDashboard />} />
+            <Route path="/tax/pay/current" element={<TaxPaymentPage />} />
+            <Route path="/tax/pay/:taxTypeId" element={<EnhancedTaxPaymentForm />} />
+            <Route path="/tax/deadlines" element={<TaxDeadlines />} />
+            <Route path="/tax/history" element={<PaymentHistory />} />
+            <Route path="/tax/calculator" element={<TaxCalculator />} />
+            <Route path="/tax/predict" element={<TaxPredictionDashboard />} />
+            <Route path="/verify/test" element={<TestVerification />} />
+            
+            {/* ========== TAXPAYER INITIAL SUBMISSION ========== */}
+            <Route path="/taxpayer/initial-submission" element={<TaxpayerInitialSubmission />} />
+            <Route path="/taxpayer/pending-verification" element={<PendingVerification />} />
+            
+            {/* ========== TCC ROUTES ========== */}
+            <Route path="/tcc/apply" element={<TCCApplicationPage />} />
+            <Route path="/my-tcc-applications" element={<MyTCCApplications />} />
+            <Route path="/tcc/certificate/:id" element={<TCCCertificate />} />
+            <Route path="/tcc/application/:id" element={<TCCApplicationDetails />} />
+            
+            {/* ========== STAFF ROUTES (For legacy staff - keep for compatibility) ========== */}
+            <Route path="/staff-dashboard" element={<StaffDashboard />} />
+            <Route path="/staff/applications/:id" element={<ApplicationReview />} />
+            <Route path="/staff/receipt-review" element={<ReceiptReviewQueue />} />
+            <Route path="/staff/receipt-review/:paymentId" element={<ReceiptReviewDetail />} />
+            <Route path="/staff/tcc-review/:applicationId" element={<TCCReviewDetail />} />
+            
+            {/* ========== TOWN ADMIN ROUTES ========== */}
+            <Route path="/town/dashboard" element={<TownAdminDashboard />} />
+            <Route path="/town/tax-manager" element={<TownTaxManager />} />
+            <Route path="/town/statistics" element={<TownStatistics />} />
+            <Route path="/town/reports" element={<TownReports />} />
+            <Route path="/town/tax-types" element={<PlaceholderPage title="Town Tax Types" role="town" />} />
+            <Route path="/town/receipt-review/:paymentId" element={<TownReceiptReviewDetail />} />
+<Route path="/town/receipt-review" element={<PlaceholderPage title="Receipt Review" role="town" />} />
+            {/* Town Admin - Receipt Review (using Town routes, not Staff) */}
+            <Route path="/town/receipt-review" element={<ReceiptReviewQueue />} />
+            <Route path="/town/receipt-review/:paymentId" element={<ReceiptReviewDetail />} />
+            
+            {/* Town Admin - TCC Review */}
+            <Route path="/town/tcc-review" element={<TownTCCReview />} />
+            <Route path="/town/tcc-review/:applicationId" element={<TCCReviewDetail />} />
+            <Route path="/town-admin/tcc-review" element={<TCCReviewPage />} />
+            <Route path="/town-admin/tcc-review/:id" element={<TCCReviewPage />} />
+            
+            {/* ========== REGIONAL ADMIN ROUTES ========== */}
+            <Route path="/regional/dashboard" element={<RegionalAdminDashboard />} />
+            <Route path="/regional/towns" element={<RegionalTowns />} />
+            <Route path="/regional/admins" element={<RegionalAdmins />} />
+            <Route path="/regional/reports" element={<RegionalReports />} />
+            <Route path="/regional/tax-types" element={<RegionalTaxTypes />} />
+            <Route path="/regional/performance" element={<RegionalPerformance />} />
+            <Route path="/regional/town-management" element={<TownManagement />} />
+            
+            {/* ========== SUPER ADMIN ROUTES ========== */}
+            <Route path="/admin/dashboard" element={<SuperAdminDashboard />} />
+            <Route path="/admin/regions" element={<PlaceholderPage title="Manage Regions" role="admin" />} />
+            <Route path="/admin/towns" element={<PlaceholderPage title="Manage Towns" role="admin" />} />
+            <Route path="/admin/users" element={<PlaceholderPage title="Manage Users" role="admin" />} />
+            <Route path="/admin/settings" element={<PlaceholderPage title="System Settings" role="admin" />} />
+            <Route path="/admin/reports" element={<PlaceholderPage title="National Reports" role="admin" />} />
+            
+            {/* ========== 404 CATCH-ALL ROUTE ========== */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </div>
+      </Router>
+    </LanguageProvider>
   );
 }
 

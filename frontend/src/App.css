@@ -1,3 +1,19 @@
-.App {
-  min-height: 100vh;
+/* Custom Google Translate Styling */
+.goog-te-gadget-simple {
+  background-color: transparent !important;
+  border: none !important;
+  padding: 8px 12px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+}
+
+.goog-te-gadget-simple .goog-te-menu-value {
+  color: white !important;
+  font-size: 14px !important;
+}
+
+.goog-te-gadget-simple:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-radius: 6px !important;
 }

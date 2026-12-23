@@ -1,211 +1,452 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { FiUserPlus, FiAlertCircle } from 'react-icons/fi';
+import React, { useState, useEffect } from 'react';
+import { Container, Row, Col, Card, Form, Button, Alert, Spinner } from 'react-bootstrap';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
-import { useAuth } from '../../contexts/AuthContext';
+import { setToken, setUser } from '../../utils/auth';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-export default function RegisterWithLocation() {
-  const { loginSession } = useAuth();
-  const { t } = useLanguage();
-  const navigate = useNavigate();
+const RegisterWithLocation = () => {
+    const [formData, setFormData] = useState({
+        full_name: '',
+        tin: '',
+        fayda_number: '',
+        national_id_number: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        phone: '',
+        business_name: '',
+        region_id: '',
+        town_id: ''
+    });
 
-  const [regions, setRegions] = useState([]);
-  const [offices, setOffices] = useState([]);
-  const [idFile, setIdFile] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+    const [nationalIdFile, setNationalIdFile] = useState(null);
+    const [regions, setRegions] = useState([]);
+    const [towns, setTowns] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [fetchingLocations, setFetchingLocations] = useState(true);
+    const [error, setError] = useState('');
+    const navigate = useNavigate();
+    const { t } = useLanguage();
 
-  const [form, setForm] = useState({
-    taxpayer_category: 'BUSINESS',
-    full_name: '',
-    tin: '',
-    fayda_number: '',
-    national_id_number: '',
-    email: '',
-    phone: '',
-    business_name: '',
-    business_type: 'General Trade',
-    region_id: '',
-    tax_office_id: '',
-    password: '',
-    confirm_password: ''
-  });
+    useEffect(() => {
+        fetchRegions();
+    }, []);
 
-  useEffect(() => {
-    api.get('/locations/regions')
-      .then((res) => setRegions(res.data.regions || []))
-      .catch(() => setRegions([]));
-  }, []);
-
-  useEffect(() => {
-    if (!form.region_id) {
-      setOffices([]);
-      return;
-    }
-    api.get(`/locations/tax-offices/${form.region_id}`)
-      .then((res) => setOffices(res.data.offices || []))
-      .catch(() => setOffices([]));
-  }, [form.region_id]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-      ...(name === 'region_id' ? { tax_office_id: '' } : {})
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    if (form.password !== form.confirm_password) {
-      setError('Passwords do not match.');
-      return;
-    }
-    if (form.password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const payload = new FormData();
-      Object.entries(form).forEach(([k, v]) => {
-        if (k !== 'confirm_password' && v !== '') {
-          payload.append(k, v);
+    useEffect(() => {
+        if (formData.region_id) {
+            fetchTowns(formData.region_id);
+        } else {
+            setTowns([]);
         }
-      });
-      if (idFile) {
-        payload.append('national_id_file', idFile);
-      }
+    }, [formData.region_id]);
 
-      const res = await api.post('/auth/register-with-id', payload, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      loginSession(res.data.token, res.data.user);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err.response?.data?.error || 'Registration failed. Please verify your details.');
-    } finally {
-      setLoading(false);
+    const fetchRegions = async () => {
+        try {
+            setFetchingLocations(true);
+            console.log('Fetching regions...');
+            
+            const response = await api.get('/locations/regions');
+            console.log('Full API response:', response);
+            
+            // Check different possible response structures
+            if (response.data) {
+                console.log('Response data:', response.data);
+                
+                // Handle different response formats
+                let regionsData = [];
+                if (response.data.regions) {
+                    regionsData = response.data.regions;
+                } else if (Array.isArray(response.data)) {
+                    regionsData = response.data;
+                } else if (response.data.data && response.data.data.regions) {
+                    regionsData = response.data.data.regions;
+                }
+                
+                console.log('Extracted regions:', regionsData);
+                
+                if (regionsData && regionsData.length > 0) {
+                    setRegions(regionsData);
+                    setError('');
+                } else {
+                    console.warn('No regions found in response');
+                    setError('No regions found. Please contact support.');
+                }
+            } else {
+                console.error('Unexpected response structure:', response);
+                setError('Failed to load regions. Unexpected response format.');
+            }
+        } catch (error) {
+            console.error('Error fetching regions:', error);
+            setError('Failed to load regions. Please check your connection and try again.');
+            
+            // Log detailed error
+            if (error.response) {
+                console.error('Error response:', error.response.data);
+                console.error('Error status:', error.response.status);
+            } else if (error.request) {
+                console.error('No response received:', error.request);
+            } else {
+                console.error('Error message:', error.message);
+            }
+        } finally {
+            setFetchingLocations(false);
+        }
+    };
+
+    const fetchTowns = async (regionId) => {
+        try {
+            console.log('Fetching towns for region:', regionId);
+            
+            const response = await api.get(`/locations/towns/${regionId}`);
+            console.log('Towns response:', response.data);
+            
+            // Handle different response formats
+            let townsData = [];
+            if (response.data.towns) {
+                townsData = response.data.towns;
+            } else if (Array.isArray(response.data)) {
+                townsData = response.data;
+            }
+            
+            console.log('Extracted towns:', townsData);
+            setTowns(townsData);
+            
+        } catch (error) {
+            console.error('Error fetching towns:', error);
+            setError('Failed to load towns. Please select region again.');
+        }
+    };
+
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
+            if (!validTypes.includes(file.type)) {
+                setError('Please upload JPEG, PNG, or PDF files only');
+                return;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) {
+                setError('File size must be less than 5MB');
+                return;
+            }
+            
+            setNationalIdFile(file);
+            setError('');
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setError('');
+
+        if (formData.password !== formData.confirmPassword) {
+            setError('Passwords do not match');
+            setLoading(false);
+            return;
+        }
+
+        if (!formData.region_id || !formData.town_id) {
+            setError('Please select your region and town');
+            setLoading(false);
+            return;
+        }
+
+        if (!nationalIdFile) {
+            setError('Please upload your National ID');
+            setLoading(false);
+            return;
+        }
+
+        try {
+            const registerData = new FormData();
+            registerData.append('full_name', formData.full_name);
+            registerData.append('tin', formData.tin);
+            registerData.append('fayda_number', formData.fayda_number);
+            registerData.append('national_id_number', formData.national_id_number);
+            registerData.append('email', formData.email);
+            registerData.append('password', formData.password);
+            registerData.append('phone', formData.phone);
+            registerData.append('business_name', formData.business_name);
+            registerData.append('region_id', formData.region_id);
+            registerData.append('town_id', formData.town_id);
+            registerData.append('national_id_file', nationalIdFile);
+
+            const response = await api.post('/auth/register-with-id', registerData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+
+            const { token, user } = response.data;
+            setToken(token);
+            setUser(user);
+            
+            alert('✅ Registration successful! Your ID will be verified by the town admin.');
+            navigate('/dashboard');
+            
+        } catch (error) {
+            console.error('Registration error:', error);
+            setError(error.response?.data?.error || 'Registration failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    if (fetchingLocations) {
+        return (
+            <Container className="mt-5 text-center">
+                <Spinner animation="border" />
+                <p className="mt-3">Loading regions...</p>
+            </Container>
+        );
     }
-  };
 
-  return (
-    <div className="container py-4" style={{ maxWidth: '820px' }}>
-      <div className="etax-card">
-        <div className="mb-4">
-          <h1 className="h4 fw-bold mb-1">{t('auth.createAccount')}</h1>
-          <p className="small mb-0" style={{ color: 'var(--text-muted)' }}>
-            Register as an Individual or Business taxpayer under your Ethiopian regional tax office.
-          </p>
-        </div>
+    return (
+        <Container className="mt-5">
+            <Row className="justify-content-center">
+                <Col md={8}>
+                    <Card className="shadow">
+                        <Card.Header className="bg-success text-white text-center">
+                            <h4>Taxpayer Registration</h4>
+                            <small>Please provide all required information including your ID documents</small>
+                        </Card.Header>
+                        <Card.Body>
+                            {error && <Alert variant="danger">{error}</Alert>}
+                            
+                            <Form onSubmit={handleSubmit}>
+                                <Row>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>Full Name *</Form.Label>
+                                            <Form.Control
+                                                type="text"
+                                                name="full_name"
+                                                value={formData.full_name}
+                                                onChange={handleChange}
+                                                placeholder="Enter your full name"
+                                                required
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>TIN *</Form.Label>
+                                            <Form.Control
+                                                type="text"
+                                                name="tin"
+                                                value={formData.tin}
+                                                onChange={handleChange}
+                                                placeholder="Enter your TIN"
+                                                required
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                </Row>
 
-        {error && (
-          <div className="alert alert-danger d-flex align-items-center gap-2 small py-2" role="alert">
-            <FiAlertCircle size={16} />
-            <span>{error}</span>
-          </div>
-        )}
+                                <Row>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>Fayda Number *</Form.Label>
+                                            <Form.Control
+                                                type="text"
+                                                name="fayda_number"
+                                                value={formData.fayda_number}
+                                                onChange={handleChange}
+                                                placeholder="Enter your Fayda number"
+                                                required
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>National ID Number *</Form.Label>
+                                            <Form.Control
+                                                type="text"
+                                                name="national_id_number"
+                                                value={formData.national_id_number}
+                                                onChange={handleChange}
+                                                placeholder="Enter your National ID number"
+                                                required
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                </Row>
 
-        <form onSubmit={handleSubmit}>
-          <div className="row g-3">
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.category')}</label>
-              <select className="etax-select" name="taxpayer_category" value={form.taxpayer_category} onChange={handleChange}>
-                <option value="BUSINESS">{t('auth.business')}</option>
-                <option value="INDIVIDUAL">{t('auth.individual')}</option>
-              </select>
-            </div>
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.tin')} *</label>
-              <input className="etax-input font-mono" name="tin" value={form.tin} onChange={handleChange} placeholder="ET0012345678" required />
-            </div>
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Email *</Form.Label>
+                                    <Form.Control
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        placeholder="Enter your email"
+                                        required
+                                    />
+                                </Form.Group>
 
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.fullName')} *</label>
-              <input className="etax-input" name="full_name" value={form.full_name} onChange={handleChange} required />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.email')} *</label>
-              <input type="email" className="etax-input" name="email" value={form.email} onChange={handleChange} required />
-            </div>
+                                <Row>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>Region *</Form.Label>
+                                            <Form.Select
+                                                name="region_id"
+                                                value={formData.region_id}
+                                                onChange={handleChange}
+                                                required
+                                            >
+                                                <option value="">-- Select Region --</option>
+                                                {regions && regions.length > 0 ? (
+                                                    regions.map(region => (
+                                                        <option key={region.id} value={region.id}>
+                                                            {region.name}
+                                                        </option>
+                                                    ))
+                                                ) : (
+                                                    <option value="" disabled>No regions available</option>
+                                                )}
+                                            </Form.Select>
+                                            {regions.length === 0 && !fetchingLocations && (
+                                                <Form.Text className="text-danger">
+                                                    No regions loaded. Please refresh the page.
+                                                </Form.Text>
+                                            )}
+                                        </Form.Group>
+                                    </Col>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>Town/City *</Form.Label>
+                                            <Form.Select
+                                                name="town_id"
+                                                value={formData.town_id}
+                                                onChange={handleChange}
+                                                required
+                                                disabled={!formData.region_id}
+                                            >
+                                                <option value="">-- Select Town --</option>
+                                                {towns && towns.length > 0 ? (
+                                                    towns.map(town => (
+                                                        <option key={town.id} value={town.id}>
+                                                            {town.name}
+                                                        </option>
+                                                    ))
+                                                ) : (
+                                                    formData.region_id && <option value="">No towns available</option>
+                                                )}
+                                            </Form.Select>
+                                        </Form.Group>
+                                    </Col>
+                                </Row>
 
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.phone')}</label>
-              <input className="etax-input font-mono" name="phone" value={form.phone} onChange={handleChange} placeholder="+2519..." />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.businessName')}</label>
-              <input className="etax-input" name="business_name" value={form.business_name} onChange={handleChange} />
-            </div>
+                                <Row>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>Password *</Form.Label>
+                                            <Form.Control
+                                                type="password"
+                                                name="password"
+                                                value={formData.password}
+                                                onChange={handleChange}
+                                                placeholder="Min. 6 characters"
+                                                minLength="6"
+                                                required
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>Confirm Password *</Form.Label>
+                                            <Form.Control
+                                                type="password"
+                                                name="confirmPassword"
+                                                value={formData.confirmPassword}
+                                                onChange={handleChange}
+                                                placeholder="Re-enter password"
+                                                minLength="6"
+                                                required
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                </Row>
 
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.fayda')}</label>
-              <input className="etax-input font-mono" name="fayda_number" value={form.fayda_number} onChange={handleChange} />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.nationalId')}</label>
-              <input className="etax-input font-mono" name="national_id_number" value={form.national_id_number} onChange={handleChange} />
-            </div>
+                                <Row>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>Phone Number</Form.Label>
+                                            <Form.Control
+                                                type="tel"
+                                                name="phone"
+                                                value={formData.phone}
+                                                onChange={handleChange}
+                                                placeholder="+251 XXX XXX XXX"
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                    <Col md={6}>
+                                        <Form.Group className="mb-3">
+                                            <Form.Label>Business Name</Form.Label>
+                                            <Form.Control
+                                                type="text"
+                                                name="business_name"
+                                                value={formData.business_name}
+                                                onChange={handleChange}
+                                                placeholder="Your business name (if applicable)"
+                                            />
+                                        </Form.Group>
+                                    </Col>
+                                </Row>
 
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.region')} *</label>
-              <select className="etax-select" name="region_id" value={form.region_id} onChange={handleChange} required>
-                <option value="">Select Region...</option>
-                {regions.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} {r.name_am ? `(${r.name_am})` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.office')}</label>
-              <select className="etax-select" name="tax_office_id" value={form.tax_office_id} onChange={handleChange} disabled={!form.region_id}>
-                <option value="">Select Tax Office...</option>
-                {offices.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+                                <Form.Group className="mb-4">
+                                    <Form.Label>Upload National ID *</Form.Label>
+                                    <Form.Control
+                                        type="file"
+                                        accept=".jpg,.jpeg,.png,.pdf"
+                                        onChange={handleFileChange}
+                                        required
+                                    />
+                                    <Form.Text className="text-muted">
+                                        Upload a clear image or PDF of your National ID (Max 5MB)
+                                    </Form.Text>
+                                </Form.Group>
 
-            <div className="col-md-12">
-              <label className="form-label small fw-semibold">National ID / Trade License Scan (PDF, JPG, PNG max 5MB)</label>
-              <input
-                type="file"
-                className="form-control"
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={(e) => setIdFile(e.target.files?.[0] || null)}
-              />
-            </div>
+                                {nationalIdFile && (
+                                    <Alert variant="success" className="mt-2">
+                                        ✅ File selected: {nationalIdFile.name}
+                                    </Alert>
+                                )}
 
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.password')} *</label>
-              <input type="password" className="etax-input" name="password" value={form.password} onChange={handleChange} required />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label small fw-semibold">{t('auth.confirmPassword')} *</label>
-              <input type="password" className="etax-input" name="confirm_password" value={form.confirm_password} onChange={handleChange} required />
-            </div>
-          </div>
+                                <div className="d-grid">
+                                    <Button variant="success" type="submit" disabled={loading} size="lg">
+                                        {loading ? (
+                                            <>
+                                                <Spinner size="sm" className="me-2" />
+                                                Registering...
+                                            </>
+                                        ) : (
+                                            'Register with ID Verification'
+                                        )}
+                                    </Button>
+                                </div>
+                            </Form>
 
-          <div className="d-flex justify-content-between align-items-center mt-4 pt-3 border-top" style={{ borderColor: 'var(--border-color)' }}>
-            <div className="small">
-              <span style={{ color: 'var(--text-muted)' }}>{t('auth.haveAccount')} </span>
-              <Link to="/login" className="fw-semibold text-decoration-none">{t('auth.login')}</Link>
-            </div>
-            <button type="submit" className="etax-btn-primary" disabled={loading}>
-              <FiUserPlus size={16} />
-              <span>{loading ? t('common.loading') : t('auth.createAccount')}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
+                            <div className="text-center mt-3">
+                                <p>Already have an account? <Link to="/login">Login</Link></p>
+                            </div>
+                        </Card.Body>
+                    </Card>
+                </Col>
+            </Row>
+        </Container>
+    );
+};
+
+export default RegisterWithLocation;

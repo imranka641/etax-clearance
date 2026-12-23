@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Form, Alert, Spinner, Table } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, Button, Alert, Spinner, Table } from 'react-bootstrap';
 import api from '../../services/api';
 import { getUser } from '../../utils/auth';
 
@@ -153,185 +153,233 @@ const TaxCalculator = () => {
   }
 
   return (
-    <div className="d-flex flex-column gap-4">
-      <div className="d-flex justify-content-between align-items-center">
-        <div>
-          <h1 className="h4 fw-bold mb-1">Ethiopian Tax Calculator</h1>
-          <div className="small" style={{ color: 'var(--text-muted)' }}>
-            Calculate Income Tax (Schedule A/C brackets), VAT (15%), or Business Profit Tax (30%)
-          </div>
-        </div>
-      </div>
-
-      {error && <Alert variant="danger" className="mb-0">{error}</Alert>}
-
-      <Row className="g-4">
-        {/* Quick Calculator */}
-        <Col md={4}>
-          <div className="etax-card h-100">
-            <h2 className="h6 fw-bold mb-2">Quick Calculate</h2>
-            <p className="small mb-3" style={{ color: 'var(--text-muted)' }}>
-              Calculate based on your prior year tax record
-            </p>
-            <div className="d-flex flex-column gap-2">
-              {taxTypes.map((taxType) => (
-                <button
-                  key={taxType.id}
-                  type="button"
-                  className="etax-btn-outline justify-content-start"
-                  onClick={() => quickCalculate(taxType.id)}
-                  disabled={calculating}
-                >
-                  {taxType.name}
-                </button>
-              ))}
+    <Container className="mt-4">
+      <Row>
+        <Col>
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h2>Tax Calculator</h2>
+              <p className="text-muted">Calculate your tax obligations</p>
             </div>
-            {!user?.last_year_tax_amount && (
-              <div className="alert alert-warning mt-3 mb-0 small">
-                Set your prior year tax amount in your account profile to use quick calculation.
-              </div>
-            )}
           </div>
-        </Col>
 
-        {/* Advanced Calculator */}
-        <Col md={8}>
-          <div className="etax-card">
-            <h2 className="h6 fw-bold mb-3">Detailed Tax Calculation</h2>
-            <Form onSubmit={calculateTax}>
-              <Form.Group className="mb-3">
-                <Form.Label className="small fw-semibold">Tax Type *</Form.Label>
-                <Form.Select
-                  name="tax_type_id"
-                  value={formData.tax_type_id}
-                  onChange={handleInputChange}
-                  required
-                >
-                  <option value="">Select Tax Type</option>
-                  {taxTypes.map((type) => (
-                    <option key={type.id} value={type.id}>{type.name}</option>
+          {error && <Alert variant="danger">{error}</Alert>}
+
+          <Row>
+            {/* Quick Calculator */}
+            <Col md={4}>
+              <Card className="shadow-sm mb-4">
+                <Card.Header className="bg-primary text-white">
+                  <h5 className="mb-0">Quick Calculate</h5>
+                </Card.Header>
+                <Card.Body>
+                  <p className="small text-muted">
+                    Calculate based on last year's tax amount
+                  </p>
+                  {taxTypes.map(taxType => (
+                    <div key={taxType.id} className="d-grid mb-2">
+                      <Button 
+                        variant="outline-primary" 
+                        onClick={() => quickCalculate(taxType.id)}
+                        disabled={calculating}
+                      >
+                        {taxType.name}
+                      </Button>
+                    </div>
                   ))}
-                </Form.Select>
-              </Form.Group>
-
-              {(formData.tax_type_id == 1 || !formData.tax_type_id) && (
-                <>
-                  <Form.Group className="mb-3">
-                    <Form.Label className="small fw-semibold">Annual Income (ETB)</Form.Label>
-                    <Form.Control
-                      type="number"
-                      name="income"
-                      value={formData.income}
-                      onChange={handleInputChange}
-                      placeholder="Enter your annual income"
-                      step="0.01"
-                      min="0"
-                    />
-                  </Form.Group>
-                  <Form.Group className="mb-3">
-                    <Form.Label className="small fw-semibold">Deductions (ETB)</Form.Label>
-                    <Form.Control
-                      type="number"
-                      name="deductions"
-                      value={formData.deductions}
-                      onChange={handleInputChange}
-                      placeholder="Enter tax deductions"
-                      step="0.01"
-                      min="0"
-                    />
-                  </Form.Group>
-                </>
-              )}
-
-              {formData.tax_type_id == 2 && (
-                <>
-                  <Form.Group className="mb-3">
-                    <Form.Label className="small fw-semibold">Total Sales (ETB) *</Form.Label>
-                    <Form.Control
-                      type="number"
-                      name="sales_amount"
-                      value={formData.sales_amount}
-                      onChange={handleInputChange}
-                      placeholder="Enter total sales amount"
-                      step="0.01"
-                      min="0"
-                      required
-                    />
-                  </Form.Group>
-                  <Form.Group className="mb-3">
-                    <Form.Label className="small fw-semibold">Total Purchases (ETB)</Form.Label>
-                    <Form.Control
-                      type="number"
-                      name="purchase_amount"
-                      value={formData.purchase_amount}
-                      onChange={handleInputChange}
-                      placeholder="Enter total purchase amount"
-                      step="0.01"
-                      min="0"
-                    />
-                  </Form.Group>
-                </>
-              )}
-
-              {formData.tax_type_id == 3 && (
-                <Form.Group className="mb-3">
-                  <Form.Label className="small fw-semibold">Business Profit (ETB) *</Form.Label>
-                  <Form.Control
-                    type="number"
-                    name="business_profit"
-                    value={formData.business_profit}
-                    onChange={handleInputChange}
-                    placeholder="Enter business profit"
-                    step="0.01"
-                    min="0"
-                    required
-                  />
-                </Form.Group>
-              )}
-
-              <Form.Group className="mb-3">
-                <Form.Label className="small fw-semibold">Last Year Tax Amount (ETB)</Form.Label>
-                <Form.Control
-                  type="number"
-                  name="last_year_tax_amount"
-                  value={formData.last_year_tax_amount || ''}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, last_year_tax_amount: e.target.value }))}
-                  placeholder="Enter last year's tax amount"
-                  step="0.01"
-                  min="0"
-                />
-              </Form.Group>
-
-              <button type="submit" className="etax-btn-accent w-100 justify-content-center" disabled={calculating}>
-                {calculating ? 'Calculating...' : 'Calculate Tax'}
-              </button>
-            </Form>
-
-            {result && (
-              <div className="mt-4 pt-3 border-top" style={{ borderColor: 'var(--border-color)' }}>
-                <div className="alert alert-info mb-3">
-                  <div className="fw-bold mb-1">Calculation Result</div>
-                  <div className="font-mono fs-5 fw-bold">ETB {Number(result.calculated_tax || 0).toLocaleString()}</div>
-                  <div className="small mt-1">Method: {result.calculation_method?.replace(/_/g, ' ')}</div>
-                  {result.breakdown && (
-                    <Table striped size="sm" className="mt-2 mb-0">
-                      <tbody>
-                        {Object.entries(result.breakdown).map(([key, value]) => (
-                          <tr key={key}>
-                            <td className="text-capitalize">{key.replace(/_/g, ' ')}</td>
-                            <td className="font-mono text-end">{String(value)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </Table>
+                  {!user?.last_year_tax_amount && (
+                    <Alert variant="warning" className="mt-3">
+                      <small>
+                        Set your last year tax amount in your profile to use quick calculation.
+                      </small>
+                    </Alert>
                   )}
-                </div>
-              </div>
-            )}
-          </div>
+                </Card.Body>
+              </Card>
+            </Col>
+
+            {/* Advanced Calculator */}
+            <Col md={8}>
+              <Card className="shadow-sm">
+                <Card.Header className="bg-success text-white">
+                  <h5 className="mb-0">Advanced Tax Calculator</h5>
+                </Card.Header>
+                <Card.Body>
+                  <Form onSubmit={calculateTax}>
+                    <Form.Group className="mb-3">
+                      <Form.Label>Tax Type *</Form.Label>
+                      <Form.Select
+                        name="tax_type_id"
+                        value={formData.tax_type_id}
+                        onChange={handleInputChange}
+                        required
+                      >
+                        <option value="">Select Tax Type</option>
+                        {taxTypes.map(type => (
+                          <option key={type.id} value={type.id}>{type.name}</option>
+                        ))}
+                      </Form.Select>
+                    </Form.Group>
+
+                    {/* Income Tax Fields */}
+                    {(formData.tax_type_id == 1 || !formData.tax_type_id) && (
+                      <>
+                        <Form.Group className="mb-3">
+                          <Form.Label>Annual Income (ETB)</Form.Label>
+                          <Form.Control
+                            type="number"
+                            name="income"
+                            value={formData.income}
+                            onChange={handleInputChange}
+                            placeholder="Enter your annual income"
+                            step="0.01"
+                            min="0"
+                          />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                          <Form.Label>Deductions (ETB)</Form.Label>
+                          <Form.Control
+                            type="number"
+                            name="deductions"
+                            value={formData.deductions}
+                            onChange={handleInputChange}
+                            placeholder="Enter tax deductions"
+                            step="0.01"
+                            min="0"
+                          />
+                        </Form.Group>
+                      </>
+                    )}
+
+                    {/* VAT Fields */}
+                    {formData.tax_type_id == 2 && (
+                      <>
+                        <Form.Group className="mb-3">
+                          <Form.Label>Total Sales (ETB) *</Form.Label>
+                          <Form.Control
+                            type="number"
+                            name="sales_amount"
+                            value={formData.sales_amount}
+                            onChange={handleInputChange}
+                            placeholder="Enter total sales amount"
+                            step="0.01"
+                            min="0"
+                            required
+                          />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                          <Form.Label>Total Purchases (ETB)</Form.Label>
+                          <Form.Control
+                            type="number"
+                            name="purchase_amount"
+                            value={formData.purchase_amount}
+                            onChange={handleInputChange}
+                            placeholder="Enter total purchase amount"
+                            step="0.01"
+                            min="0"
+                          />
+                        </Form.Group>
+                      </>
+                    )}
+
+                    {/* Business Profit Tax Fields */}
+                    {formData.tax_type_id == 3 && (
+                      <Form.Group className="mb-3">
+                        <Form.Label>Business Profit (ETB) *</Form.Label>
+                        <Form.Control
+                          type="number"
+                          name="business_profit"
+                          value={formData.business_profit}
+                          onChange={handleInputChange}
+                          placeholder="Enter business profit"
+                          step="0.01"
+                          min="0"
+                          required
+                        />
+                      </Form.Group>
+                    )}
+
+                    {/* Last Year Tax Amount (Common for all types) */}
+                    <Form.Group className="mb-3">
+                      <Form.Label>Last Year Tax Amount (ETB)</Form.Label>
+                      <Form.Control
+                        type="number"
+                        name="last_year_tax_amount"
+                        value={formData.last_year_tax_amount}
+                        onChange={(e) => setFormData(prev => ({...prev, last_year_tax_amount: e.target.value}))}
+                        placeholder="Enter last year's tax amount"
+                        step="0.01"
+                        min="0"
+                      />
+                      <Form.Text className="text-muted">
+                        Optional: Helps provide more accurate calculations
+                      </Form.Text>
+                    </Form.Group>
+
+                    <div className="d-grid">
+                      <Button 
+                        variant="success" 
+                        type="submit"
+                        disabled={calculating}
+                      >
+                        {calculating ? (
+                          <>
+                            <Spinner
+                              as="span"
+                              animation="border"
+                              size="sm"
+                              role="status"
+                              aria-hidden="true"
+                              className="me-2"
+                            />
+                            Calculating...
+                          </>
+                        ) : (
+                          'Calculate Tax'
+                        )}
+                      </Button>
+                    </div>
+                  </Form>
+
+                  {result && (
+                    <div className="mt-4">
+                      <Alert variant="info">
+                        <h5>Calculation Result</h5>
+                        <p><strong>Tax Amount:</strong> ETB {result.calculated_tax}</p>
+                        <p><strong>Method:</strong> {result.calculation_method?.replace(/_/g, ' ')}</p>
+                        {result.breakdown && (
+                          <div>
+                            <strong>Breakdown:</strong>
+                            <Table striped size="sm" className="mt-2">
+                              <tbody>
+                                {Object.entries(result.breakdown).map(([key, value]) => (
+                                  <tr key={key}>
+                                    <td>{key.replace(/_/g, ' ')}</td>
+                                    <td>{value}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </Table>
+                          </div>
+                        )}
+                      </Alert>
+                      <div className="d-grid">
+                        <Button 
+                          variant="primary" 
+                          href={`/tax/pay/${formData.tax_type_id || result.tax_type_id}?calculated_amount=${result.calculated_tax}`}
+                        >
+                          Pay This Amount
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </Card.Body>
+              </Card>
+            </Col>
+          </Row>
         </Col>
       </Row>
-    </div>
+    </Container>
   );
 };
 

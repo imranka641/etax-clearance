@@ -69,7 +69,7 @@ const StampManagement = () => {
                     stamp_size: stampData.stamp_size || 'medium'
                 });
                 if (stampData.stamp_image_path) {
-                    setStampPreview(`/${stampData.stamp_image_path}`);
+                    setStampPreview(`http://localhost:5000/${stampData.stamp_image_path}`);
                 }
             }
         } catch (error) {

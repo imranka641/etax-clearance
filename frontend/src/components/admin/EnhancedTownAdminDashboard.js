@@ -505,7 +505,7 @@ const EnhancedTownAdminDashboard = () => {
                                                     <Button 
                                                         size="sm" 
                                                         variant="outline-info"
-                                                        onClick={() => window.open(`/${item.receipt_path}`, '_blank')}
+                                                        onClick={() => window.open(`http://localhost:5000/${item.receipt_path}`, '_blank')}
                                                     >
                                                         View
                                                     </Button>

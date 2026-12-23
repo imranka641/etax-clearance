@@ -344,8 +344,7 @@ class AdvancedPDFGenerator {
     async fetchAllStampsForCertificate(townId) {
         if (!townId) return null;
         try {
-            const port = process.env.PORT || 3000;
-            const res = await axios.get(`http://127.0.0.1:${port}/api/stamp/certificate-stamps/${townId}`);
+            const res = await axios.get(`http://localhost:5000/api/stamp/certificate-stamps/${townId}`);
             const d = res.data;
             return {
                 super_admin: { buffer: await this.fetchImageBuffer(d?.super_admin_stamp?.stamp_image_path) },
@@ -362,8 +361,7 @@ class AdvancedPDFGenerator {
         if (!path) return null;
         try {
             let cleanPath = path.replace(/\\/g, '/').replace(/^\/+/, '');
-            const port = process.env.PORT || 3000;
-            const url = path.startsWith('http') ? path : `http://127.0.0.1:${port}/${cleanPath}`;
+            const url = path.startsWith('http') ? path : `http://localhost:5000/${cleanPath}`;
             const res = await axios.get(url, { responseType: 'arraybuffer', timeout: 4000 });
             return Buffer.from(res.data);
         } catch (err) {

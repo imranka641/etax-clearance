@@ -157,7 +157,7 @@ const StampManagement = () => {
                         <td>
                           {stamp.stamp_image_path ? (
                             <Image 
-                              src={`/${stamp.stamp_image_path}`} 
+                              src={`http://localhost:5000/${stamp.stamp_image_path}`} 
                               alt={stamp.stamp_name}
                               width={80}
                               height={80}

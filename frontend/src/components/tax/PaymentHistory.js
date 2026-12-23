@@ -1,140 +1,180 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FiRefreshCw, FiCreditCard } from 'react-icons/fi';
+import React, { useState, useEffect } from 'react';
+import { Container, Row, Col, Card, Table, Badge, Button, Alert, Spinner } from 'react-bootstrap';
 import api from '../../services/api';
-import { useLanguage } from '../../contexts/LanguageContext';
-import StatusText from '../common/StatusText';
+import { getUser } from '../../utils/auth';
 
-export default function PaymentHistory() {
-  const { t } = useLanguage();
+const PaymentHistory = () => {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    fetchPaymentHistory();
+  }, []);
+
   const fetchPaymentHistory = async () => {
-    setLoading(true);
-    setError('');
     try {
       const response = await api.get('/tax/payment-history');
-      setPayments(response.data.payments || []);
-    } catch (err) {
+      setPayments(response.data.payments);
+    } catch (error) {
       setError('Failed to load payment history');
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchPaymentHistory();
-  }, []);
+  const getStatusVariant = (status) => {
+    switch (status) {
+      case 'completed': return 'success';
+      case 'processing': return 'warning';
+      case 'under_review': return 'info';
+      case 'failed': return 'danger';
+      default: return 'secondary';
+    }
+  };
 
-  const verifiedSum = payments
-    .filter((p) => ['VERIFIED', 'completed'].includes(p.payment_status))
-    .reduce((sum, p) => sum + parseFloat(p.paid_amount || p.declared_amount || 0), 0);
+  const getReceiptVariant = (verified) => {
+    return verified ? 'success' : 'warning';
+  };
+
+  if (loading) {
+    return (
+      <Container className="mt-5 text-center">
+        <Spinner animation="border" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </Spinner>
+      </Container>
+    );
+  }
 
   return (
-    <div className="d-flex flex-column gap-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-          <h1 className="h4 fw-bold mb-1 d-flex align-items-center gap-2">
-            <FiCreditCard size={20} />
-            <span>{t('nav.paymentHistory')}</span>
-          </h1>
-          <div className="small" style={{ color: 'var(--text-muted)' }}>
-            Submitted tax payments, bank references & Finance Officer verification status
+    <Container className="mt-4">
+      <Row>
+        <Col>
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h2>Payment History</h2>
+              <p className="text-muted">Your tax payment records</p>
+            </div>
+            <Button variant="outline-primary" onClick={fetchPaymentHistory}>
+              Refresh
+            </Button>
           </div>
-        </div>
-        <button type="button" className="etax-btn-outline" onClick={fetchPaymentHistory}>
-          <FiRefreshCw size={15} />
-          <span>{t('common.refresh')}</span>
-        </button>
-      </div>
 
-      {error && <div className="alert alert-danger mb-0">{error}</div>}
+          {error && <Alert variant="danger">{error}</Alert>}
 
-      <div className="row g-3">
-        <div className="col-md-4">
-          <div className="etax-kpi-card">
-            <span className="etax-kpi-label">Verified Total</span>
-            <span className="etax-kpi-value">ETB {verifiedSum.toLocaleString()}</span>
-          </div>
-        </div>
-        <div className="col-md-4">
-          <div className="etax-kpi-card">
-            <span className="etax-kpi-label">Verified Payments</span>
-            <span className="etax-kpi-value">
-              {payments.filter((p) => ['VERIFIED', 'completed'].includes(p.payment_status)).length}
-            </span>
-          </div>
-        </div>
-        <div className="col-md-4">
-          <div className="etax-kpi-card">
-            <span className="etax-kpi-label">Awaiting Verification</span>
-            <span className="etax-kpi-value">
-              {payments.filter((p) => ['SUBMITTED', 'under_review', 'PENDING'].includes(p.payment_status)).length}
-            </span>
-          </div>
-        </div>
-      </div>
+          <Card className="shadow-sm">
+            <Card.Header className="bg-success text-white">
+              <h5 className="mb-0">📋 Payment History</h5>
+            </Card.Header>
+            <Card.Body>
+              {payments.length === 0 ? (
+                <div className="text-center py-4">
+                  <p className="text-muted">No payment history found.</p>
+                  <Button variant="primary" href="/tax/dashboard">
+                    Make Your First Payment
+                  </Button>
+                </div>
+              ) : (
+                <Table responsive striped>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Tax Type</th>
+                      <th>Amount</th>
+                      <th>Payment Method</th>
+                      <th>Status</th>
+                      <th>Receipt</th>
+                      <th>AI Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payments.map(payment => (
+                      <tr key={payment.id}>
+                        <td>{new Date(payment.payment_date || payment.created_at).toLocaleDateString()}</td>
+                        <td>
+                          <strong>{payment.tax_type_name}</strong>
+                        </td>
+                        <td>
+                          <strong>ETB {payment.paid_amount?.toLocaleString() || payment.declared_amount?.toLocaleString()}</strong>
+                        </td>
+                        <td>{payment.payment_method_name}</td>
+                        <td>
+                          <Badge bg={getStatusVariant(payment.payment_status)}>
+                            {payment.payment_status}
+                          </Badge>
+                        </td>
+                        <td>
+                          <Badge bg={getReceiptVariant(payment.receipt_verified)}>
+                            {payment.receipt_verified ? 'Verified' : 'Pending'}
+                          </Badge>
+                        </td>
+                        <td>
+                          {payment.auto_approved && (
+                            <Badge bg="success">AI Approved</Badge>
+                          )}
+                          {payment.ai_verification_status === 'rejected' && (
+                            <Badge bg="danger">AI Rejected</Badge>
+                          )}
+                          {!payment.auto_approved && payment.ai_verification_status === 'approved' && (
+                            <Badge bg="info">AI Verified</Badge>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              )}
+            </Card.Body>
+          </Card>
 
-      <div className="etax-card p-0 overflow-hidden">
-        {loading ? (
-          <div className="py-5 text-center small" style={{ color: 'var(--text-muted)' }}>{t('common.loading')}</div>
-        ) : payments.length === 0 ? (
-          <div className="py-5 text-center small" style={{ color: 'var(--text-muted)' }}>
-            <p className="mb-3">No payment records found.</p>
-            <Link to="/applications" className="etax-btn-primary">View Applications</Link>
-          </div>
-        ) : (
-          <div className="table-responsive">
-            <table className="etax-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Tax / Fee Type</th>
-                  <th className="text-end">Amount (ETB)</th>
-                  <th>Channel & Reference</th>
-                  <th>{t('common.status')}</th>
-                  <th>{t('common.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((payment) => (
-                  <tr key={payment.id}>
-                    <td className="font-mono small">
-                      {new Date(payment.payment_date || payment.created_at).toLocaleDateString()}
-                    </td>
-                    <td className="fw-semibold small">{payment.tax_type_name || 'Tax / Clearance Payment'}</td>
-                    <td className="text-end tabular-nums fw-semibold">
-                      {Number(payment.paid_amount || payment.declared_amount || 0).toLocaleString()}
-                    </td>
-                    <td className="small">
-                      <div>{payment.payment_method_name || payment.payment_channel}</div>
-                      {payment.transaction_reference && (
-                        <div className="font-mono" style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                          {payment.transaction_reference}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <StatusText status={payment.payment_status} />
-                    </td>
-                    <td>
-                      {payment.application_id ? (
-                        <Link to={`/applications/${payment.application_id}`} className="etax-btn-outline py-1 px-2 small">
-                          {t('common.view')}
-                        </Link>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </div>
+          {/* Payment Summary */}
+          <Row className="mt-4">
+            <Col md={3}>
+              <Card className="border-success">
+                <Card.Body className="text-center">
+                  <h4 className="text-success">
+                    ETB {payments.filter(p => p.payment_status === 'completed').reduce((sum, p) => sum + parseFloat(p.paid_amount || p.declared_amount || 0), 0).toLocaleString()}
+                  </h4>
+                  <p className="mb-0">Total Paid</p>
+                </Card.Body>
+              </Card>
+            </Col>
+            <Col md={3}>
+              <Card className="border-primary">
+                <Card.Body className="text-center">
+                  <h4 className="text-primary">
+                    {payments.filter(p => p.payment_status === 'completed').length}
+                  </h4>
+                  <p className="mb-0">Completed</p>
+                </Card.Body>
+              </Card>
+            </Col>
+            <Col md={3}>
+              <Card className="border-warning">
+                <Card.Body className="text-center">
+                  <h4 className="text-warning">
+                    {payments.filter(p => p.payment_status === 'processing' || p.payment_status === 'under_review').length}
+                  </h4>
+                  <p className="mb-0">In Progress</p>
+                </Card.Body>
+              </Card>
+            </Col>
+            <Col md={3}>
+              <Card className="border-info">
+                <Card.Body className="text-center">
+                  <h4 className="text-info">
+                    {payments.filter(p => p.auto_approved).length}
+                  </h4>
+                  <p className="mb-0">AI Approved</p>
+                </Card.Body>
+              </Card>
+            </Col>
+          </Row>
+        </Col>
+      </Row>
+    </Container>
   );
-}
+};
+
+export default PaymentHistory;

@@ -221,7 +221,7 @@ const ReceiptReviewDetail = () => {
                     isImageFile(payment.receipt_file_path) ? (
                       <div>
                         <Image 
-                          src={`/${payment.receipt_file_path}`} 
+                          src={`http://localhost:5000/${payment.receipt_file_path}`} 
                           alt="Payment Receipt" 
                           fluid 
                           style={{ maxHeight: '400px', border: '1px solid #ddd', borderRadius: '5px' }}
@@ -229,7 +229,7 @@ const ReceiptReviewDetail = () => {
                         <div className="mt-3">
                           <Button 
                             variant="outline-primary" 
-                            href={`/${payment.receipt_file_path}`}
+                            href={`http://localhost:5000/${payment.receipt_file_path}`}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
@@ -244,7 +244,7 @@ const ReceiptReviewDetail = () => {
                           <p>PDF Receipt Document</p>
                           <Button 
                             variant="outline-danger" 
-                            href={`/${payment.receipt_file_path}`}
+                            href={`http://localhost:5000/${payment.receipt_file_path}`}
                             target="_blank"
                             rel="noopener noreferrer"
                           >

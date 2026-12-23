@@ -132,7 +132,7 @@ const PaymentHistoryPage = () => {
                                                     <Button 
                                                         size="sm" 
                                                         variant="outline-primary"
-                                                        onClick={() => window.open(`/${payment.receipt_file_path}`, '_blank')}
+                                                        onClick={() => window.open(`http://localhost:5000/${payment.receipt_file_path}`, '_blank')}
                                                         disabled={!payment.receipt_file_path}
                                                     >
                                                         View Receipt

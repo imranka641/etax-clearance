@@ -761,7 +761,7 @@ const TownTaxManager = () => {
                                                                         <Button 
                                                                             size="sm" 
                                                                             variant="outline-primary"
-                                                                            href={`/${documentPreviews.tax_certificate}`}
+                                                                            href={`http://localhost:5000/${documentPreviews.tax_certificate}`}
                                                                             target="_blank"
                                                                         >
                                                                             View Document
@@ -788,7 +788,7 @@ const TownTaxManager = () => {
                                                                         <Button 
                                                                             size="sm" 
                                                                             variant="outline-primary"
-                                                                            href={`/${documentPreviews.business_license}`}
+                                                                            href={`http://localhost:5000/${documentPreviews.business_license}`}
                                                                             target="_blank"
                                                                         >
                                                                             View Document
@@ -815,7 +815,7 @@ const TownTaxManager = () => {
                                                                         <Button 
                                                                             size="sm" 
                                                                             variant="outline-primary"
-                                                                            href={`/${documentPreviews.financial_statement}`}
+                                                                            href={`http://localhost:5000/${documentPreviews.financial_statement}`}
                                                                             target="_blank"
                                                                         >
                                                                             View Document

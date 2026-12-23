@@ -1,215 +1,339 @@
-import React, { useEffect, useState } from 'react';
-import { FiTrendingUp, FiRefreshCw } from 'react-icons/fi';
+import React, { useState, useEffect } from 'react';
+import { Container, Row, Col, Card, Table, Badge, Button, Alert, Spinner, ProgressBar } from 'react-bootstrap';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
-import { useAuth } from '../../contexts/AuthContext';
+import { getUser } from '../../utils/auth';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-export default function TaxPredictionDashboard() {
-  const { user, effectiveRole } = useAuth();
-  const { t } = useLanguage();
+const TaxPredictionDashboard = () => {
+    const [user, setUser] = useState(null);
+    const [profile, setProfile] = useState(null);
+    const [currentYearTax, setCurrentYearTax] = useState(null);
+    const [predictions, setPredictions] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const navigate = useNavigate();
+    const { t } = useLanguage();
 
-  const [profile, setProfile] = useState(null);
-  const [currentYearTax, setCurrentYearTax] = useState(null);
-  const [predictions, setPredictions] = useState([]);
-  const [benchmarks, setBenchmarks] = useState([]);
-  const [monthlyIncome, setMonthlyIncome] = useState('45000');
-  const [forecast, setForecast] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [predicting, setPredicting] = useState(false);
-  const [error, setError] = useState('');
+    useEffect(() => {
+        const currentUser = getUser();
+        if (!currentUser || currentUser.role !== 'taxpayer') {
+            navigate('/login');
+            return;
+        }
+        setUser(currentUser);
+        fetchPredictionData();
+    }, [navigate]);
 
-  const loadData = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const benchRes = await api.get('/tax-prediction/sector-benchmarks').catch(() => ({ data: { benchmarks: [] } }));
-      setBenchmarks(benchRes.data.benchmarks || []);
+    const fetchPredictionData = async () => {
+        try {
+            // Fetch taxpayer profile
+            const profileRes = await api.get('/taxpayer/profile');
+            setProfile(profileRes.data);
 
-      if (effectiveRole === 'taxpayer') {
-        const year = new Date().getFullYear();
-        const [pRes, tRes, prRes] = await Promise.all([
-          api.get('/taxpayer/profile').catch(() => ({ data: null })),
-          api.get(`/taxpayer/current-year-tax/${year}`).catch(() => ({ data: null })),
-          api.get('/taxpayer/predictions').catch(() => ({ data: { predictions: [] } }))
-        ]);
-        setProfile(pRes.data);
-        setCurrentYearTax(tRes.data);
-        setPredictions(prRes.data?.predictions || []);
-      }
-    } catch (err) {
-      setError('Failed to load tax prediction data');
-    } finally {
-      setLoading(false);
+            // Fetch current year tax calculation
+            const currentYear = new Date().getFullYear();
+            const taxRes = await api.get(`/taxpayer/current-year-tax/${currentYear}`);
+            setCurrentYearTax(taxRes.data);
+
+            // Fetch predictions
+            const predictionsRes = await api.get('/taxpayer/predictions');
+            setPredictions(predictionsRes.data.predictions || []);
+        } catch (error) {
+            console.error('Error fetching prediction data:', error);
+            setError('Failed to load prediction data');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const getConfidenceVariant = (score) => {
+        if (score >= 90) return 'success';
+        if (score >= 75) return 'info';
+        if (score >= 60) return 'warning';
+        return 'danger';
+    };
+
+    const formatCurrency = (amount) => {
+        return new Intl.NumberFormat('en-ET', {
+            style: 'currency',
+            currency: 'ETB',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(amount || 0);
+    };
+
+    if (loading) {
+        return (
+            <Container className="mt-5 text-center">
+                <Spinner animation="border" variant="primary" />
+                <p className="mt-3">Loading your tax predictions...</p>
+            </Container>
+        );
     }
-  };
 
-  useEffect(() => {
-    loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectiveRole]);
-
-  const runForecast = async (e) => {
-    e.preventDefault();
-    setPredicting(true);
-    setError('');
-    try {
-      const res = await api.post('/tax-prediction/predict', {
-        tax_type_id: 1,
-        monthly_income: Number(monthlyIncome)
-      });
-      setForecast(res.data);
-    } catch (err) {
-      setError(err.response?.data?.error || 'Failed to run forecast');
-    } finally {
-      setPredicting(false);
+    if (!profile || !currentYearTax) {
+        return (
+            <Container className="mt-5">
+                <Alert variant="warning">
+                    <Alert.Heading>No Tax Data Found</Alert.Heading>
+                    <p>
+                        Your tax profile hasn't been fully set up yet. 
+                        Please complete your initial submission or contact your town admin.
+                    </p>
+                    <Button variant="primary" href="/taxpayer/initial-submission">
+                        Complete Initial Submission
+                    </Button>
+                </Alert>
+            </Container>
+        );
     }
-  };
 
-  if (loading) {
-    return <div className="py-5 text-center small" style={{ color: 'var(--text-muted)' }}>{t('common.loading')}</div>;
-  }
+    return (
+        <Container fluid className="mt-4">
+            {/* Header */}
+            <Row className="mb-4">
+                <Col>
+                    <div className="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2>🔮 Tax Predictions Dashboard</h2>
+                            <p className="text-muted mb-0">
+                                Welcome, {user?.full_name} | {user?.business_name}
+                            </p>
+                        </div>
+                        <Badge bg="info" className="fs-6">
+                            TIN: {user?.tin}
+                        </Badge>
+                    </div>
+                </Col>
+            </Row>
 
-  return (
-    <div className="d-flex flex-column gap-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-          <h1 className="h4 fw-bold mb-1 d-flex align-items-center gap-2">
-            <FiTrendingUp size={20} />
-            <span>{t('nav.taxPredictions')}</span>
-          </h1>
-          <div className="small" style={{ color: 'var(--text-muted)' }}>
-            {user?.full_name} · Sector benchmarks & Ethiopian revenue liability projections
-          </div>
-        </div>
-        <button type="button" className="etax-btn-outline" onClick={loadData}>
-          <FiRefreshCw size={15} />
-          <span>{t('common.refresh')}</span>
-        </button>
-      </div>
+            {error && <Alert variant="danger">{error}</Alert>}
 
-      {error && <div className="alert alert-danger mb-0">{error}</div>}
+            {/* Current Year Tax Card */}
+            <Row className="mb-4">
+                <Col md={12}>
+                    <Card className="border-primary shadow">
+                        <Card.Header className="bg-primary text-white">
+                            <h4 className="mb-0">📅 Current Year Tax ({new Date().getFullYear()})</h4>
+                        </Card.Header>
+                        <Card.Body>
+                            <Row>
+                                <Col md={8}>
+                                    <h5 className="mb-3">Category: {profile.category_code} - {profile.category_name}</h5>
+                                    
+                                    <table className="table table-borderless">
+                                        <tbody>
+                                            <tr>
+                                                <td style={{ width: '200px' }}><strong>Last Year Tax:</strong></td>
+                                                <td>{formatCurrency(profile.last_year_tax_paid)}</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Calculation Formula:</strong></td>
+                                                <td>
+                                                    {currentYearTax.formula_description || 
+                                                        `${profile.multiplier || 1.15}x of last year's tax`}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Base Amount:</strong></td>
+                                                <td>{formatCurrency(profile.last_year_tax_paid)} × {profile.multiplier || 1.15}</td>
+                                            </tr>
+                                            <tr className="border-top">
+                                                <td><h5 className="text-primary">CALCULATED TAX:</h5></td>
+                                                <td><h3 className="text-primary">{formatCurrency(currentYearTax.amount)}</h3></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
 
-      {profile && currentYearTax && (
-        <div className="row g-3">
-          <div className="col-md-4">
-            <div className="etax-kpi-card">
-              <span className="etax-kpi-label">Category</span>
-              <span className="etax-kpi-value" style={{ fontSize: '18px' }}>
-                {profile.category_code || 'CAT-A'}
-              </span>
-            </div>
-          </div>
-          <div className="col-md-4">
-            <div className="etax-kpi-card">
-              <span className="etax-kpi-label">Prior Year Tax Paid</span>
-              <span className="etax-kpi-value">ETB {Number(profile.last_year_tax_paid || 0).toLocaleString()}</span>
-            </div>
-          </div>
-          <div className="col-md-4">
-            <div className="etax-kpi-card">
-              <span className="etax-kpi-label">Current Year Estimate ({new Date().getFullYear()})</span>
-              <span className="etax-kpi-value">ETB {Number(currentYearTax.amount || 0).toLocaleString()}</span>
-            </div>
-          </div>
-        </div>
-      )}
+                                    <div className="mt-3">
+                                        <Button 
+                                            variant="success" 
+                                            size="lg"
+                                            as={Link}
+                                            to="/tax/dashboard"
+                                            className="me-3"
+                                        >
+                                            💰 PAY NOW
+                                        </Button>
+                                        <Button 
+                                            variant="outline-primary"
+                                            as={Link}
+                                            to="/tax/history"
+                                        >
+                                            📊 View History
+                                        </Button>
+                                    </div>
+                                </Col>
+                                <Col md={4} className="text-center border-start">
+                                    <div className="p-3">
+                                        <h6>Due Date</h6>
+                                        <h4 className="text-warning">April 30, {new Date().getFullYear()}</h4>
+                                        <hr />
+                                        <h6>Payment Status</h6>
+                                        <Badge bg={currentYearTax.paid ? 'success' : 'warning'} className="fs-6 p-2">
+                                            {currentYearTax.paid ? '✅ PAID' : '⏳ PENDING'}
+                                        </Badge>
+                                        {currentYearTax.paid && (
+                                            <div className="mt-3">
+                                                <small className="text-muted">
+                                                    Paid on: {currentYearTax.paid_date}
+                                                </small>
+                                            </div>
+                                        )}
+                                    </div>
+                                </Col>
+                            </Row>
+                        </Card.Body>
+                    </Card>
+                </Col>
+            </Row>
 
-      {predictions.length > 0 && (
-        <div className="etax-card">
-          <h2 className="h6 fw-bold mb-3">3-Year Tax Liability Projection</h2>
-          <div className="row g-3">
-            {predictions.map((pred) => (
-              <div key={pred.year} className="col-md-4">
-                <div className="p-3 rounded border h-100" style={{ borderColor: 'var(--border-color)' }}>
-                  <div className="small fw-semibold" style={{ color: 'var(--text-muted)' }}>FY {pred.year}</div>
-                  <div className="fs-4 fw-bold tabular-nums my-1">
-                    ETB {Math.round(Number(pred.amount || 0)).toLocaleString()}
-                  </div>
-                  <div className="small" style={{ color: 'var(--text-secondary)' }}>
-                    Confidence: <span className="font-mono">{pred.confidence_score}%</span> · {pred.based_on}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+            {/* Future Predictions */}
+            <Row className="mb-4">
+                <Col md={12}>
+                    <Card className="shadow">
+                        <Card.Header className="bg-info text-white">
+                            <h4 className="mb-0">🔮 Future Tax Predictions</h4>
+                        </Card.Header>
+                        <Card.Body>
+                            <Row>
+                                {predictions.length > 0 ? (
+                                    predictions.map((pred, index) => (
+                                        <Col md={4} key={index} className="mb-3">
+                                            <Card className={`border-${getConfidenceVariant(pred.confidence_score)} h-100`}>
+                                                <Card.Header className={`bg-${getConfidenceVariant(pred.confidence_score)} bg-opacity-10`}>
+                                                    <h5 className="mb-0">{pred.year}</h5>
+                                                </Card.Header>
+                                                <Card.Body>
+                                                    <h2 className="text-center mb-3">
+                                                        {formatCurrency(pred.amount)}
+                                                    </h2>
+                                                    <div className="mb-3">
+                                                        <ProgressBar 
+                                                            variant={getConfidenceVariant(pred.confidence_score)}
+                                                            now={pred.confidence_score} 
+                                                            label={`${pred.confidence_score}%`}
+                                                        />
+                                                        <small className="text-muted">AI Confidence</small>
+                                                    </div>
+                                                    <p className="small text-muted mb-1">
+                                                        <strong>Based on:</strong> {pred.based_on || 'Historical data + growth trend'}
+                                                    </p>
+                                                    {pred.notes && (
+                                                        <p className="small text-muted">
+                                                            {pred.notes}
+                                                        </p>
+                                                    )}
+                                                </Card.Body>
+                                            </Card>
+                                        </Col>
+                                    ))
+                                ) : (
+                                    <Col md={12}>
+                                        <Alert variant="info">
+                                            <h5>No future predictions available yet</h5>
+                                            <p>Predictions will be generated after your first tax payment.</p>
+                                        </Alert>
+                                    </Col>
+                                )}
+                            </Row>
 
-      {/* Interactive Forecast Simulator (available to all roles) */}
-      <div className="etax-card">
-        <h2 className="h6 fw-bold mb-3">Interactive Monthly Liability Forecast</h2>
-        <form onSubmit={runForecast} className="row g-3 align-items-end">
-          <div className="col-md-6">
-            <label className="form-label small fw-semibold" htmlFor="pred-income">
-              Estimated Monthly Income / Turnover (ETB)
-            </label>
-            <input
-              id="pred-income"
-              type="number"
-              min="100"
-              className="etax-input font-mono"
-              value={monthlyIncome}
-              onChange={(e) => setMonthlyIncome(e.target.value)}
-              required
-            />
-          </div>
-          <div className="col-md-3">
-            <button type="submit" className="etax-btn-primary w-100 justify-content-center" disabled={predicting}>
-              {predicting ? t('common.loading') : 'Run Forecast'}
-            </button>
-          </div>
-        </form>
-        {forecast && (
-          <div className="mt-3 p-3 rounded border" style={{ borderColor: 'var(--border-color)' }}>
-            <div className="fw-bold font-mono fs-5">
-              Projected Monthly Obligation: ETB {Number(forecast.predicted_tax || 0).toLocaleString()}
-            </div>
-            <div className="small mt-1" style={{ color: 'var(--text-muted)' }}>
-              Base Tax: ETB {Number(forecast.base_tax || 0).toLocaleString()} · Model Confidence: {forecast.confidence}%
-            </div>
-            {(forecast.explanation || []).length > 0 && (
-              <ul className="small mt-2 mb-0 ps-3" style={{ color: 'var(--text-secondary)' }}>
-                {forecast.explanation.map((line, i) => (
-                  <li key={i}>{line.replace(/^•\s*/, '')}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
+                            {/* Prediction Methodology */}
+                            <Card className="bg-light mt-4">
+                                <Card.Body>
+                                    <h6>📊 How Predictions Are Calculated</h6>
+                                    <Row>
+                                        <Col md={4}>
+                                            <p className="small mb-1">
+                                                <strong>Year {new Date().getFullYear() + 1}:</strong> {formatCurrency(predictions[0]?.amount || 0)}
+                                            </p>
+                                            <p className="text-muted small">Based on: Current year + 10% growth</p>
+                                        </Col>
+                                        <Col md={4}>
+                                            <p className="small mb-1">
+                                                <strong>Year {new Date().getFullYear() + 2}:</strong> {formatCurrency(predictions[1]?.amount || 0)}
+                                            </p>
+                                            <p className="text-muted small">Based on: 3-year historical trend</p>
+                                        </Col>
+                                        <Col md={4}>
+                                            <p className="small mb-1">
+                                                <strong>Year {new Date().getFullYear() + 3}:</strong> {formatCurrency(predictions[2]?.amount || 0)}
+                                            </p>
+                                            <p className="text-muted small">Based on: Category average + inflation</p>
+                                        </Col>
+                                    </Row>
+                                </Card.Body>
+                            </Card>
+                        </Card.Body>
+                    </Card>
+                </Col>
+            </Row>
 
-      {/* Sector Benchmarks */}
-      {benchmarks.length > 0 && (
-        <div className="etax-card">
-          <h2 className="h6 fw-bold mb-3">Ethiopian Business Sector Benchmarks</h2>
-          <div className="table-responsive">
-            <table className="etax-table">
-              <thead>
-                <tr>
-                  <th>Sector</th>
-                  <th>Category</th>
-                  <th className="text-end">Tax Rate</th>
-                  <th className="text-end">Withholding</th>
-                  <th>VAT Applicable</th>
-                  <th className="text-end">Turnover Threshold</th>
-                </tr>
-              </thead>
-              <tbody>
-                {benchmarks.map((b, i) => (
-                  <tr key={i}>
-                    <td className="fw-semibold small">{b.sector_name}</td>
-                    <td className="font-mono small">{b.category}</td>
-                    <td className="text-end tabular-nums">{b.tax_rate}%</td>
-                    <td className="text-end tabular-nums">{b.withholding_rate}%</td>
-                    <td className="small">{b.vat_applicable ? 'Yes (15%)' : 'No'}</td>
-                    <td className="text-end tabular-nums">ETB {Number(b.turnover_threshold || 0).toLocaleString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+            {/* Category Information */}
+            <Row>
+                <Col md={6}>
+                    <Card className="shadow-sm">
+                        <Card.Header className="bg-success text-white">
+                            <h5 className="mb-0">📋 Your Tax Category Details</h5>
+                        </Card.Header>
+                        <Card.Body>
+                            <table className="table table-sm">
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Category:</strong></td>
+                                        <td><Badge bg="primary">{profile.category_code}</Badge> {profile.category_name}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Income Range:</strong></td>
+                                        <td>
+                                            {formatCurrency(profile.min_income)} 
+                                            {profile.max_income ? ` - ${formatCurrency(profile.max_income)}` : '+'}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Formula Type:</strong></td>
+                                        <td>{profile.formula_type?.replace(/_/g, ' ') || 'Percentage of last year'}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Multiplier/Rate:</strong></td>
+                                        <td>{profile.multiplier ? `${profile.multiplier}x` : `${profile.base_rate}%`}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Minimum Tax:</strong></td>
+                                        <td>{formatCurrency(profile.minimum_tax)}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </Card.Body>
+                    </Card>
+                </Col>
+                <Col md={6}>
+                    <Card className="shadow-sm">
+                        <Card.Header className="bg-warning text-dark">
+                            <h5 className="mb-0">⚡ Quick Actions</h5>
+                        </Card.Header>
+                        <Card.Body>
+                            <div className="d-grid gap-2">
+                                <Button variant="outline-primary" as={Link} to="/tax/dashboard">
+                                    💰 Pay Current Year Tax
+                                </Button>
+                                <Button variant="outline-success" as={Link} to="/tax/history">
+                                    📈 View Payment History
+                                </Button>
+                                <Button variant="outline-info" as={Link} to="/tax/calculator">
+                                    🧮 Try Tax Calculator
+                                </Button>
+                                <Button variant="outline-secondary" as={Link} to="/profile">
+                                    👤 View Profile
+                                </Button>
+                            </div>
+                        </Card.Body>
+                    </Card>
+                </Col>
+            </Row>
+        </Container>
+    );
+};
+
+export default TaxPredictionDashboard;

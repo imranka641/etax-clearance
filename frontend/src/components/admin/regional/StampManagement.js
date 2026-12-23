@@ -81,11 +81,11 @@ const StampManagement = () => {
                         signature_name: stampData.signature_name || '',
                         signature_title: stampData.signature_title || ''
                     });
-                    setSignaturePreview(`/${stampData.signature_path}`);
+                    setSignaturePreview(`http://localhost:5000/${stampData.signature_path}`);
                 }
                 
                 if (stampData.stamp_image_path) {
-                    setStampPreview(`/${stampData.stamp_image_path}`);
+                    setStampPreview(`http://localhost:5000/${stampData.stamp_image_path}`);
                 }
             }
         } catch (error) {

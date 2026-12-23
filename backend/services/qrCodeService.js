@@ -42,7 +42,7 @@ class QRCodeService {
                 },
                 
                 // Verification URL
-                verify_url: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/verify-certificate/${certificateData.tcc_number}`,
+                verify_url: `http://localhost:3000/verify-certificate/${certificateData.tcc_number}`,
                 
                 // Timestamp
                 generated_at: new Date().toISOString()
@@ -83,7 +83,7 @@ class QRCodeService {
 
     // Generate a verification URL that shows all taxpayer details
     generateVerificationUrl(certificateNumber) {
-        return `${process.env.FRONTEND_URL || 'http://localhost:3000'}/verify-certificate/${certificateNumber}`;
+        return `http://localhost:3000/verify-certificate/${certificateNumber}`;
     }
 
     // Decode and verify QR code data
